@@ -34,9 +34,10 @@ def normalize(report, image):
 
 
 def main():
-    path = Path(sys.argv[1])
-    report = normalize(json.loads(path.read_text()), sys.argv[2])
-    path.write_text(json.dumps(report, indent=2) + "\n")
+    source = Path(sys.argv[1])
+    output = Path(sys.argv[3])
+    report = normalize(json.loads(source.read_text()), sys.argv[2])
+    output.write_text(json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":
