@@ -42,6 +42,12 @@ class TaskActivityController extends ItemController
         }
 
         QueryHelper::apply($query, $model, $filter);
+
+        if (QueryHelper::searchHasNoApplicableFields($model, $filter)) {
+            // The requested search cannot be evaluated on this source, so it has nothing to offer for it
+            $query->whereRaw('1 = 0');
+        }
+
         // The request is authorized for this task only, whatever the client-supplied `where` says
         $query->where($model->getTable() . '.task_id', $filter['task_id']);
         $sortDirection = self::getSortDirection($filter);
