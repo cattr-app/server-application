@@ -48,7 +48,7 @@
     "path-browserify": "^1.0.1",
     "pusher-js": "^8.6.0",
     "quill": "1.3.7",
-    "semver": "^7.8.5",
+    "semver": "^7.8.6",
     "v-code-diff": "^1.13.1",
     "validator": "^13.15.35",
     "vee-validate": "^3.4.15",
