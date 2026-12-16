@@ -72,7 +72,7 @@ jobs:
 
       - name: Build Cattr server
         id: build
-        uses: ./.github/actions/build-image
+        uses: $/.github/actions/build-image
         with:
           version: ${{ needs.release-metadata.outputs.version }}
           tags: ${{ needs.release-metadata.outputs.application_tags }}

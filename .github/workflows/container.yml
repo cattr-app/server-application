@@ -30,14 +30,14 @@ jobs:
 
       - name: Build Cattr server
         id: build
-        uses: ./.github/actions/build-image
+        uses: $/.github/actions/build-image
         with:
           version: 0.0.0-ci
           tags: ci
           registry-token: ${{ github.token }}
 
       - name: Check the assembled image
-        uses: ./.github/actions/check-image
+        uses: $/.github/actions/check-image
         with:
           image: ${{ steps.build.outputs.image-with-tag }}
 
@@ -56,7 +56,7 @@ jobs:
 
       - name: Build Cattr server
         id: build
-        uses: ./.github/actions/build-image
+        uses: $/.github/actions/build-image
         with:
           version: 0.0.0-ci
           tags: ci
@@ -64,7 +64,7 @@ jobs:
           cache-write: 'true'
 
       - name: Check the assembled image
-        uses: ./.github/actions/check-image
+        uses: $/.github/actions/check-image
         with:
           image: ${{ steps.build.outputs.image-with-tag }}
 
@@ -75,4 +75,4 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ./.github/workflows/helm-smoke.yml
+    uses: $/.github/workflows/helm-smoke.yml

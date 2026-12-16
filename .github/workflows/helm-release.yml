@@ -38,7 +38,7 @@ jobs:
         with:
           version: 2026.12.8
           mise_env: helm
-          install_args: helm kubeconform yq crane
+          cache: false
 
       - name: Resolve versions and validate branch
         id: meta

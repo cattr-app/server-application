@@ -105,7 +105,7 @@ for invalid in vfoo v v4.1 v4.1.0.1 v04.1.0 v4.01.0 v4.1.00 \
 done
 
 # The application build consumes only the validated version/tag list.
-grep -Fq 'uses: ./.github/actions/build-image' "${workflow}"
+grep -Fq 'uses: $/.github/actions/build-image' "${workflow}"
 grep -Fq 'version: ${{ needs.release-metadata.outputs.version }}' "${workflow}"
 grep -Fq 'tags: ${{ needs.release-metadata.outputs.application_tags }}' "${workflow}"
 grep -Fq 'run: bash scripts/release-tags.sh' "${workflow}"
