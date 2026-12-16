@@ -6,7 +6,7 @@
 
 FROM ghcr.io/jdx/mise:2026.12.8-debian AS mise-base
 
-USER root
+USER 0:0
 
 ENV IMAGE_VERSION=7.0.0
 

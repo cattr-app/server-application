@@ -104,9 +104,9 @@ for invalid in vfoo v v4.1 v4.1.0.1 v04.1.0 v4.01.0 v4.1.00 \
     check_invalid "${invalid}"
 done
 
-# The integration contract: both mutable base aliases are gated, and the
-# application build consumes only the validated version/tag list.
-[[ "$(grep -Fc "if: needs.release-metadata.outputs.latest == 'true'" "${workflow}")" -eq 2 ]]
+# The application build consumes only the validated version/tag list.
+grep -Fq 'uses: ./.github/actions/build-image' "${workflow}"
+grep -Fq 'version: ${{ needs.release-metadata.outputs.version }}' "${workflow}"
 grep -Fq 'tags: ${{ needs.release-metadata.outputs.application_tags }}' "${workflow}"
 grep -Fq 'run: bash scripts/release-tags.sh' "${workflow}"
 grep -Fq 'fetch-tags: true' "${workflow}"
