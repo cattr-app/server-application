@@ -244,11 +244,7 @@ For exact module identifier normalization, see
 
 ## Database and Redis
 
-`database.host` (MySQL 8.x / MariaDB) is required. With binary logging
-enabled (the MySQL 8 default) the database user needs
-`log_bin_trust_function_creators=1` (server option or `SET GLOBAL`), or the
-migrations that create triggers fail with error 1419 ("You do not have the
-SUPER privilege and binary logging is enabled"); the demo MySQL sets it. `mysql.enabled: true`
+`database.host` (MySQL 8.x / MariaDB) is required. `mysql.enabled: true`
 deploys a single MySQL Pod (`mysql:8.4.13`, PVC `<fullname>-mysql` with
 `resource-policy: keep`) for demos and evaluation only: no backups, no
 replication. Releases upgraded from chart 0.1.x that still run the built-in
