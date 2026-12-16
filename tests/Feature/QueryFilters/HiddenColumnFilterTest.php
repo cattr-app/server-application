@@ -3,6 +3,7 @@
 namespace Tests\Feature\QueryFilters;
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Facades\ProjectFactory;
 use Tests\Facades\TaskFactory;
@@ -110,6 +111,32 @@ class HiddenColumnFilterTest extends TestCase
 
         $response->assertOk();
         $this->assertSame(1, $response->json('data.total'), 'The search on a hidden column must be ignored.');
+    }
+
+    public function test_search_validation_does_not_query_the_schema_per_field(): void
+    {
+        $schemaQueries = function (array $fields): int {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+
+            $this->actingAs($this->manager)
+                ->postJson('users/count', ['search' => ['query' => 'x', 'fields' => $fields]])
+                ->assertOk();
+
+            $count = count(array_filter(
+                DB::getQueryLog(),
+                static fn(array $query): bool => str_contains(strtolower($query['query']), 'information_schema')
+            ));
+
+            DB::disableQueryLog();
+
+            return $count;
+        };
+
+        $single = $schemaQueries(['email']);
+
+        $this->assertGreaterThan(0, $single, 'The schema is expected to be read at least once.');
+        $this->assertSame($single, $schemaQueries(array_fill(0, 50, 'email')));
     }
 
     public function test_search_by_a_visible_column_still_works(): void

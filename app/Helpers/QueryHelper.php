@@ -31,16 +31,28 @@ class QueryHelper
      *
      * The schema and the database match column names case-insensitively, so the hidden attributes are
      * compared the same way, otherwise "PASSWORD" would pass for "password".
+     *
+     * `$columns` is the lowercase column listing of the model's table when the caller already has it,
+     * which spares one schema query per checked column.
+     *
+     * @param string[]|null $columns
      */
-    private static function isFilterableColumn(Model $model, string $column): bool
+    private static function isFilterableColumn(Model $model, string $column, ?array $columns = null): bool
     {
-        return !in_array(strtolower($column), array_map('strtolower', $model->getHidden()), true)
-            && Schema::hasColumn($model->getTable(), $column);
+        if (in_array(strtolower($column), array_map('strtolower', $model->getHidden()), true)) {
+            return false;
+        }
+
+        return $columns === null
+            ? Schema::hasColumn($model->getTable(), $column)
+            : in_array(strtolower($column), $columns, true);
     }
 
     /**
      * Keeps only the search fields that name a filterable column of the model or, as "relation.column",
      * of one of its relations. Anything else is dropped.
+     *
+     * The column listing of every table is read at most once per call, however many fields are requested.
      *
      * @param string[] $fields
      *
@@ -48,19 +60,28 @@ class QueryHelper
      */
     private static function filterSearchFields(Model $model, array $fields): array
     {
-        return array_values(array_filter($fields, static function ($field) use ($model): bool {
-            if (!is_string($field)) {
+        $listings = [];
+        $columnsOf = static function (Model $model) use (&$listings): array {
+            return $listings[$model->getTable()]
+                ??= array_map('strtolower', Schema::getColumnListing($model->getTable()));
+        };
+
+        $fields = array_unique(array_filter($fields, 'is_string'));
+
+        return array_values(array_filter($fields, static function (string $field) use ($model, $columnsOf): bool {
+            $parts = explode('.', $field);
+
+            if (count($parts) === 1) {
+                return self::isFilterableColumn($model, $parts[0], $columnsOf($model));
+            }
+
+            if (count($parts) !== 2 || !self::isRelation($model, $parts[0])) {
                 return false;
             }
 
-            $parts = explode('.', $field);
+            $related = $model->{$parts[0]}()->getModel();
 
-            return match (count($parts)) {
-                1 => self::isFilterableColumn($model, $parts[0]),
-                2 => self::isRelation($model, $parts[0])
-                    && self::isFilterableColumn($model->{$parts[0]}()->getModel(), $parts[1]),
-                default => false,
-            };
+            return self::isFilterableColumn($related, $parts[1], $columnsOf($related));
         }));
     }
 
