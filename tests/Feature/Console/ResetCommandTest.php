@@ -7,6 +7,7 @@ use Illuminate\Database\Console\Seeds\SeedCommand;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Schema;
 use Nwidart\Modules\Commands\Database\SeedCommand as ModuleSeedCommand;
+use Nwidart\Modules\Contracts\RepositoryInterface;
 use Nwidart\Modules\Facades\Module;
 use Tests\TestCase;
 
@@ -55,9 +56,25 @@ class ResetCommandTest extends TestCase
         $this->app->instance(ModuleSeedCommand::class, $this->moduleSeedCommand);
     }
 
+    private function mockModules(array $modules, bool $expected = true): void
+    {
+        $original = Module::getFacadeRoot();
+
+        $repository = $this->createMock(RepositoryInterface::class);
+        $repository->expects($expected ? $this->once() : $this->never())
+            ->method('getOrdered')
+            ->willReturn($modules);
+
+        Module::swap($repository);
+
+        $this->beforeApplicationDestroyed(static function () use ($original): void {
+            Module::swap($original);
+        });
+    }
+
     public function test_reset_with_seed_runs_db_and_module_seeders(): void
     {
-        Module::shouldReceive('getOrdered')->once()->andReturn([
+        $this->mockModules([
             'FirstModule' => null,
             'SecondModule' => null,
         ]);
@@ -72,7 +89,7 @@ class ResetCommandTest extends TestCase
 
     public function test_reset_with_seed_and_no_enabled_modules_skips_module_seeders(): void
     {
-        Module::shouldReceive('getOrdered')->once()->andReturn([]);
+        $this->mockModules([]);
 
         $this->artisan('cattr:reset', ['--force' => true, '--seed' => true])->assertSuccessful();
 
@@ -82,7 +99,7 @@ class ResetCommandTest extends TestCase
 
     public function test_reset_without_seed_runs_only_initial_seeder(): void
     {
-        Module::shouldReceive('getOrdered')->never();
+         $this->mockModules([], false);
 
         $this->artisan('cattr:reset', ['--force' => true])->assertSuccessful();
 
