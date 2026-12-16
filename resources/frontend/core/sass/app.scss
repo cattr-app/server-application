@@ -4,18 +4,18 @@
 @import '@amazingcat/cattr-ui/src/stylesheet/src/index';
 
 @import '~vue2-datepicker/index.css';
-@import "~vue-select/src/scss/vue-select.scss";
+@import '~vue-select/src/scss/vue-select.scss';
 @import '~quill/dist/quill.core.css';
 
-@import "includes/components";
-@import "includes/variables";
-@import "includes/typo";
+@import 'includes/components';
+@import 'includes/variables';
+@import 'includes/typo';
 
-@import "includes/core";
-@import "includes/form";
-@import "includes/menu";
-@import "includes/crud";
+@import 'includes/core';
+@import 'includes/form';
+@import 'includes/menu';
+@import 'includes/crud';
 
 // Some beauty
-@import "includes/tasks";
-@import "includes/projects";
+@import 'includes/tasks';
+@import 'includes/projects';

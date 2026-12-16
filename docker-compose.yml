@@ -13,7 +13,7 @@ services:
     env_file:
       - .env
     ports:
-      - "8080:8080"
+      - '8080:8080'
 
   db:
     image: docker.io/library/percona:8.0
@@ -29,7 +29,7 @@ services:
       timeout: 20s
       retries: 10
     ports:
-      - "127.0.0.1:3306:3306"
+      - '127.0.0.1:3306:3306'
 
 volumes:
   backend_storage: {}

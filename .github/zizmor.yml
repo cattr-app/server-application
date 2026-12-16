@@ -10,8 +10,8 @@ rules:
         # that fixes to the CLA bot reach every cattr-app repository without
         # per-repository bumps. Ref pins are therefore allowed for the
         # cattr-app organization only.
-        "cattr-app/*": ref-pin
+        'cattr-app/*': ref-pin
         # Everything else (third-party actions and docker:// images) must
         # stay pinned by commit SHA or digest. This repeats zizmor's
         # implicit default so the policy is explicit.
-        "*": hash-pin
+        '*': hash-pin

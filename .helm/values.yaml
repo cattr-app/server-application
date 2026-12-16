@@ -4,12 +4,12 @@
 ## @param nameOverride Kubernetes resource name (defaults to cattr; use cattr-server for legacy names)
 nameOverride: cattr
 ## @param fullnameOverride Override the full resource name prefix
-fullnameOverride: ""
+fullnameOverride: ''
 
 ## @section Global parameters
 global:
   ## @param global.storageClass Default StorageClass for every PVC created by the chart
-  storageClass: ""
+  storageClass: ''
   ## @param global.imagePullSecrets Image pull Secret names, e.g. [{name: regcred}]
   imagePullSecrets: []
 
@@ -20,9 +20,9 @@ image:
   ## @param image.repository Cattr image repository
   repository: cattr-app/server
   ## @param image.tag Image tag; defaults to the chart appVersion. Never use `latest`
-  tag: ""
+  tag: ''
   ## @param image.digest Optional image digest (sha256:...); appended to the tag when set
-  digest: ""
+  digest: ''
   ## @param image.pullPolicy Image pull policy
   pullPolicy: IfNotPresent
 
@@ -33,15 +33,15 @@ imagePullSecrets: []
 cattr:
   ## @param cattr.appUrl Public URL of the instance, e.g. https://cattr.example.com (required)
   ## Use the external scheme: with TLS terminated at the Ingress/Gateway this is https://...
-  appUrl: ""
+  appUrl: ''
   ## @param cattr.appKey Laravel APP_KEY, raw base64 or `base64:...` (32 bytes, e.g. `php artisan key:generate --show`).
   ## Never auto-generated: required on fresh install unless cattr.existingSecret is set; if empty on upgrade the
   ## value stored in the chart Secret is kept byte-for-byte.
-  appKey: ""
+  appKey: ''
   ## @param cattr.reverbAppSecret Reverb application secret (e.g. `openssl rand -hex 32`). Same rules as appKey
-  reverbAppSecret: ""
+  reverbAppSecret: ''
   ## @param cattr.existingSecret Existing Secret holding APP_KEY and REVERB_APP_SECRET (replaces appKey/reverbAppSecret)
-  existingSecret: ""
+  existingSecret: ''
   existingSecretKeys:
     ## @param cattr.existingSecretKeys.appKey Key in cattr.existingSecret with the `base64:...` APP_KEY
     appKey: APP_KEY
@@ -94,9 +94,9 @@ storage:
   type: pvc
   pvc:
     ## @param storage.pvc.existingClaim Use an existing PVC instead of creating `<fullname>-storage`
-    existingClaim: ""
+    existingClaim: ''
     ## @param storage.pvc.storageClass StorageClass for the created PVC (falls back to global.storageClass)
-    storageClass: ""
+    storageClass: ''
     ## @param storage.pvc.accessModes Access modes for the created PVC
     accessModes:
       - ReadWriteOnce
@@ -106,21 +106,21 @@ storage:
     annotations: {}
   s3:
     ## @param storage.s3.bucket Bucket name (AWS_BUCKET)
-    bucket: ""
+    bucket: ''
     ## @param storage.s3.region Region (AWS_DEFAULT_REGION)
-    region: ""
+    region: ''
     ## @param storage.s3.endpoint Endpoint for S3-compatible storage, e.g. https://minio.example.com (AWS_ENDPOINT)
-    endpoint: ""
+    endpoint: ''
     ## @param storage.s3.url Public base URL of the bucket (AWS_URL), optional
-    url: ""
+    url: ''
     ## @param storage.s3.usePathStyleEndpoint Path-style addressing, needed by most S3-compatible servers
     usePathStyleEndpoint: false
     ## @param storage.s3.accessKeyId Access key id (stored in the chart Secret)
-    accessKeyId: ""
+    accessKeyId: ''
     ## @param storage.s3.secretAccessKey Secret access key (stored in the chart Secret)
-    secretAccessKey: ""
+    secretAccessKey: ''
     ## @param storage.s3.existingSecret Existing Secret with the credentials (replaces accessKeyId/secretAccessKey)
-    existingSecret: ""
+    existingSecret: ''
     existingSecretKeys:
       ## @param storage.s3.existingSecretKeys.accessKeyId Key with the access key id
       accessKeyId: AWS_ACCESS_KEY_ID
@@ -131,22 +131,22 @@ storage:
     ## (Pebble state, bootstrap/cache, storage/framework, storage/logs, /tmp; in s3 mode also the local storage/app paths)
     sizeLimit: 2Gi
     ## @param storage.runtime.medium emptyDir medium ("" = node disk, Memory = tmpfs counted against the memory limit)
-    medium: ""
+    medium: ''
 
 ## @section Redis (external)
 redis:
   ## @param redis.enabled Use an external Redis for cache and locks. Optional in pvc mode, required in s3 mode
   enabled: false
   ## @param redis.host Redis host
-  host: ""
+  host: ''
   ## @param redis.port Redis port
   port: 6379
   ## @param redis.username Redis ACL username (optional)
-  username: ""
+  username: ''
   ## @param redis.password Redis password (stored in the chart Secret)
-  password: ""
+  password: ''
   ## @param redis.existingSecret Existing Secret with the Redis password (replaces redis.password)
-  existingSecret: ""
+  existingSecret: ''
   ## @param redis.existingSecretPasswordKey Key in redis.existingSecret
   existingSecretPasswordKey: REDIS_PASSWORD
   ## @param redis.database Redis database index for the default connection (REDIS_DB)
@@ -157,19 +157,19 @@ redis:
 ## @section Database
 database:
   ## @param database.host MySQL/MariaDB host. Required unless mysql.enabled
-  host: ""
+  host: ''
   ## @param database.port Database port
   port: 3306
   ## @param database.name Database name
   name: cattr
   ## @param database.username Database user. Required on fresh install unless database.existingSecret is set
-  username: ""
+  username: ''
   ## @param database.password Database password. Required on fresh install unless database.existingSecret is set
-  password: ""
+  password: ''
   ## @param database.rootPassword Root password of the built-in demo MySQL (mysql.enabled only)
-  rootPassword: ""
+  rootPassword: ''
   ## @param database.existingSecret Existing Secret with the database credentials (replaces username/password/rootPassword)
-  existingSecret: ""
+  existingSecret: ''
   existingSecretKeys:
     ## @param database.existingSecretKeys.username Key with the database user
     username: DB_USERNAME
@@ -192,16 +192,16 @@ mysql:
     ## @param mysql.image.repository MySQL image repository
     repository: mysql
     ## @param mysql.image.tag MySQL image tag (pinned)
-    tag: "8.4.13"
+    tag: '8.4.13'
     ## @param mysql.image.digest Optional MySQL image digest
-    digest: ""
+    digest: ''
     ## @param mysql.image.pullPolicy MySQL image pull policy
     pullPolicy: IfNotPresent
   persistence:
     ## @param mysql.persistence.existingClaim Existing PVC for /var/lib/mysql instead of `<fullname>-mysql`
-    existingClaim: ""
+    existingClaim: ''
     ## @param mysql.persistence.storageClass StorageClass for the created PVC
-    storageClass: ""
+    storageClass: ''
     ## @param mysql.persistence.accessModes Access modes for the created PVC
     accessModes:
       - ReadWriteOnce
@@ -213,7 +213,7 @@ mysql:
       cpu: 250m
       memory: 512Mi
     limits:
-      cpu: "1"
+      cpu: '1'
       memory: 1Gi
   ## @param mysql.podSecurityContext MySQL Pod securityContext (the official image runs as mysql, UID 999)
   podSecurityContext:
@@ -270,7 +270,7 @@ setup:
       cpu: 100m
       memory: 256Mi
     limits:
-      cpu: "1"
+      cpu: '1'
       memory: 512Mi
   ## @param setup.extraEnv Extra environment variables for the setup container
   extraEnv: []
@@ -279,13 +279,13 @@ setup:
     ## A fresh install fails to render if enabled without email and password.
     enabled: true
     ## @param setup.admin.email Administrator email (APP_ADMIN_EMAIL)
-    email: ""
+    email: ''
     ## @param setup.admin.name Administrator display name (APP_ADMIN_NAME)
     name: Admin
     ## @param setup.admin.password Administrator password, at least 6 characters (APP_ADMIN_PASSWORD)
-    password: ""
+    password: ''
     ## @param setup.admin.existingSecret Existing Secret with the administrator password (replaces setup.admin.password)
-    existingSecret: ""
+    existingSecret: ''
     ## @param setup.admin.existingSecretPasswordKey Key in setup.admin.existingSecret
     existingSecretPasswordKey: APP_ADMIN_PASSWORD
 
@@ -299,16 +299,16 @@ web:
   ## settings are cached per Pod (Octane) and Reverb needs Redis scaling, see README
   unsupportedMultiReplica: false
   ## @param web.octaneWorkers OCTANE_WORKERS (Swoole HTTP workers); empty = one per host CPU
-  octaneWorkers: "2"
+  octaneWorkers: '2'
   ## @param web.octaneTaskWorkers OCTANE_TASK_WORKERS; empty = one per host CPU
-  octaneTaskWorkers: "2"
+  octaneTaskWorkers: '2'
   ## @param web.resources Web container resources (Caddy + Octane + Reverb)
   resources:
     requests:
       cpu: 250m
       memory: 512Mi
     limits:
-      cpu: "2"
+      cpu: '2'
       memory: 1536Mi
   ## @param web.preStopSleepSeconds Delay before shutdown so endpoints are removed first (0 disables)
   preStopSleepSeconds: 5
@@ -349,7 +349,7 @@ queue:
       cpu: 100m
       memory: 256Mi
     limits:
-      cpu: "1"
+      cpu: '1'
       memory: 768Mi
   livenessProbe:
     ## @param queue.livenessProbe.enabled `pebble services queue` must report the service active
@@ -424,7 +424,7 @@ initResources:
     cpu: 500m
     memory: 256Mi
 ## @param priorityClassName Pod priorityClassName
-priorityClassName: ""
+priorityClassName: ''
 ## @param nodeSelector Node selector
 nodeSelector: {}
 ## @param tolerations Tolerations
@@ -443,7 +443,7 @@ serviceAccount:
   ## @param serviceAccount.create Create a ServiceAccount (Cattr needs no Kubernetes API access). The setup Job never uses it: as a pre-install hook it runs before the account exists, so it runs as the namespace `default` account without a token
   create: false
   ## @param serviceAccount.name ServiceAccount name (default: fullname when created, else `default`)
-  name: ""
+  name: ''
   ## @param serviceAccount.annotations ServiceAccount annotations
   annotations: {}
   ## @param serviceAccount.automountServiceAccountToken Mount the API token into Pods
@@ -462,7 +462,7 @@ ingress:
   ## @param ingress.enabled Create an Ingress (any controller; see README for nginx annotations)
   enabled: false
   ## @param ingress.className IngressClass name ("" = cluster default)
-  className: ""
+  className: ''
   ## @param ingress.annotations Ingress annotations
   annotations: {}
   #  nginx.ingress.kubernetes.io/proxy-body-size: 512m

@@ -11,18 +11,18 @@ More info on Vuex modules can be found here: <https://vuex.vuejs.org/ru/guide/mo
 
 ```javascript
 context.registerVuexModule({
-	state: {
-		//...
-	},
-	mutations: {
-		//...
-	},
-	getters: {
-		//...
-	},
-	actions: {
-		//...
-	}
+  state: {
+    //...
+  },
+  mutations: {
+    //...
+  },
+  getters: {
+    //...
+  },
+  actions: {
+    //...
+  },
 });
 ```
 
@@ -34,11 +34,11 @@ To initialize the module when launching the app, you can use the `init` method.
 
 ```javascript
 context.registerVuexModule({
-	actions: {
-		init(context) {
-			//...
-		}
-	}
+  actions: {
+    init(context) {
+      //...
+    },
+  },
 });
 ```
 

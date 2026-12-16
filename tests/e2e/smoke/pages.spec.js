@@ -8,13 +8,13 @@ import { openPage } from '../support/app.js';
 const guest = { cookies: [], origins: [] };
 
 for (const appPage of PAGES) {
-    test.describe(() => {
-        if (appPage.guest) {
-            test.use({ storageState: guest });
-        }
-        test(`${appPage.id} (${appPage.path})`, async ({ page }) => {
-            test.fail(!!appPage.knownBroken, appPage.knownBroken);
-            await openPage(page, appPage);
-        });
+  test.describe(() => {
+    if (appPage.guest) {
+      test.use({ storageState: guest });
+    }
+    test(`${appPage.id} (${appPage.path})`, async ({ page }) => {
+      test.fail(!!appPage.knownBroken, appPage.knownBroken);
+      await openPage(page, appPage);
     });
+  });
 }

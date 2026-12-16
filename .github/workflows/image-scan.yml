@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      security-events: write  # Upload SARIF to GitHub code scanning.
+      security-events: write # Upload SARIF to GitHub code scanning.
     strategy:
       fail-fast: false
       matrix:
@@ -35,10 +35,10 @@ jobs:
     env:
       # See the Trivy note in pr-checks.yml: official image pinned by digest
       # instead of the (once tag-hijacked) trivy-action.
-      TRIVY_IMAGE: aquasec/trivy@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c  # 0.76.1
+      TRIVY_IMAGE: aquasec/trivy@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c # 0.76.1
     steps:
       # upload-sarif resolves the commit and ref from the checkout.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -77,7 +77,7 @@ jobs:
           } >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Upload SARIF
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: ${{ runner.temp }}/trivy.sarif
           category: trivy-image-${{ matrix.name }}

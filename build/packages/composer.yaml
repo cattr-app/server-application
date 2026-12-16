@@ -1,6 +1,6 @@
 package:
   name: composer-local
-  version: "2.10.3"
+  version: '2.10.3'
   epoch: 0
 
   description: Composer packaged for the pinned Cattr PHP 8.3 runtime

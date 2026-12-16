@@ -5,14 +5,14 @@ const requireModule = require.context('.', true, /^(?!.*(actions|mutations|gette
 const modules = {};
 
 requireModule.keys().forEach(fn => {
-    if (fn.endsWith('.unit.js')) {
-        return undefined;
-    }
+  if (fn.endsWith('.unit.js')) {
+    return undefined;
+  }
 
-    modules[camelCase(fn.split('/')[1].replace(/(\.\/|\.js)/g, ''))] = {
-        namespaced: true,
-        ...requireModule(fn).default,
-    };
+  modules[camelCase(fn.split('/')[1].replace(/(\.\/|\.js)/g, ''))] = {
+    namespaced: true,
+    ...requireModule(fn).default,
+  };
 });
 
 export default modules;

@@ -42,14 +42,14 @@ Without Ingress/HTTPRoute the chart is reachable through Service
 
 ## Architecture
 
-| | `storage.type: pvc` (default) | `storage.type: s3` |
-|---|---|---|
-| Workloads | Deployment `<fullname>`: one Pod with containers `web`, `queue`, `scheduler` | Deployments `<fullname>-web`, `<fullname>-queue`, `<fullname>-scheduler` |
-| Replicas | always 1, `strategy: Recreate` | web 1 (see Scaling), queue `queue.replicas`, scheduler always 1 (Recreate) |
-| Files | one RWO PVC `<fullname>-storage` shared by the containers | S3-compatible bucket |
-| Cache / locks | file cache on the PVC, or Redis if `redis.enabled` | external Redis (required) |
-| Reverb for queue/scheduler | `127.0.0.1:8081` (same Pod) | Service `<fullname>-reverb:8081` -> web Pods |
-| Nodes | single node (RWO volume) | multi-node |
+|                            | `storage.type: pvc` (default)                                                | `storage.type: s3`                                                         |
+| -------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Workloads                  | Deployment `<fullname>`: one Pod with containers `web`, `queue`, `scheduler` | Deployments `<fullname>-web`, `<fullname>-queue`, `<fullname>-scheduler`   |
+| Replicas                   | always 1, `strategy: Recreate`                                               | web 1 (see Scaling), queue `queue.replicas`, scheduler always 1 (Recreate) |
+| Files                      | one RWO PVC `<fullname>-storage` shared by the containers                    | S3-compatible bucket                                                       |
+| Cache / locks              | file cache on the PVC, or Redis if `redis.enabled`                           | external Redis (required)                                                  |
+| Reverb for queue/scheduler | `127.0.0.1:8081` (same Pod)                                                  | Service `<fullname>-reverb:8081` -> web Pods                               |
+| Nodes                      | single node (RWO volume)                                                     | multi-node                                                                 |
 
 Roles (container `args`): `web` runs Caddy, Octane and Reverb (Caddy proxies
 `/app/*` WebSocket upgrades to Reverb on loopback), `queue` runs `queue:work`,
@@ -81,6 +81,7 @@ are set, `provision` (`cattr:make:admin`; skipped if the email exists).
 
   Inspect `kubectl logs job/<fullname>-setup`. The Job is kept until the next
   attempt; its hook Secret `<fullname>-setup` is kept after a failure too.
+
 - Every application Pod starts with init container `wait-for-migrations`
   (`php artisan migrate:status --pending=1`): new code never starts against a
   schema that is missing its migrations, e.g. when hooks are disabled.
@@ -111,10 +112,10 @@ are set, `provision` (`cattr:make:admin`; skipped if the email exists).
 
 ### Restarts and probes
 
-| Container | Probes |
-|---|---|
-| web | startup `GET /actuator/health/liveness` (5s x 60), readiness `GET /api/status`, liveness `GET /actuator/health/liveness` (20s, timeout 5s, 6 failures) |
-| queue, scheduler | liveness `pebble services <name>` reports `active` |
+| Container        | Probes                                                                                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| web              | startup `GET /actuator/health/liveness` (5s x 60), readiness `GET /api/status`, liveness `GET /actuator/health/liveness` (20s, timeout 5s, 6 failures) |
+| queue, scheduler | liveness `pebble services <name>` reports `active`                                                                                                     |
 
 `/api/status` answers from the application without a database query;
 `wait-for-migrations` is what checks the database before start. A database
@@ -142,12 +143,12 @@ Job does not use the chart ServiceAccount (`serviceAccount.create`): as a
 pre-install hook it runs before that account exists, so it runs as the
 namespace `default` account, also without a token.
 
-| Path below `/opt/cattr/app` | `pvc` mode | `s3` mode |
-|---|---|---|
-| `storage/app/screenshots`, `storage/app/attachments` | PVC (subPath) | S3; local dir is node-local emptyDir |
-| `storage/app/tmp` (uploads in flight), `storage/app/public/reports` | PVC | emptyDir |
-| `storage/framework/cache` (file cache, locks) | PVC | emptyDir (Redis holds cache) |
-| `storage/framework/{sessions,views}`, `storage/logs`, `bootstrap/cache`, `/tmp`, `/opt/cattr/.pebble` | per-container emptyDir | per-container emptyDir |
+| Path below `/opt/cattr/app`                                                                           | `pvc` mode             | `s3` mode                            |
+| ----------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------ |
+| `storage/app/screenshots`, `storage/app/attachments`                                                  | PVC (subPath)          | S3; local dir is node-local emptyDir |
+| `storage/app/tmp` (uploads in flight), `storage/app/public/reports`                                   | PVC                    | emptyDir                             |
+| `storage/framework/cache` (file cache, locks)                                                         | PVC                    | emptyDir (Redis holds cache)         |
+| `storage/framework/{sessions,views}`, `storage/logs`, `bootstrap/cache`, `/tmp`, `/opt/cattr/.pebble` | per-container emptyDir | per-container emptyDir               |
 
 Each container has one emptyDir (`storage.runtime.sizeLimit`, default 2Gi)
 seeded by the `prepare` init container, which also creates the subPath
@@ -164,15 +165,15 @@ Nothing is generated randomly. Each chart-managed value resolves as: value in
 byte-for-byte across upgrades and rollbacks) -> render fails with the name of
 the missing value. The chart Secret is kept on `helm uninstall`.
 
-| Value | Secret key | Format |
-|---|---|---|
-| `cattr.appKey` | `APP_KEY` | Laravel key, `base64:` + base64 of 32 random bytes (`php artisan key:generate --show` or `printf 'base64:%s' "$(openssl rand -base64 32)"`). The prefix is added when missing. Other lengths fail the render. |
-| `cattr.reverbAppSecret` | `REVERB_APP_SECRET` | any random string (`openssl rand -hex 32`) |
-| `database.username` / `database.password` | `DB_USERNAME` / `DB_PASSWORD` | |
-| `database.rootPassword` | `MYSQL_ROOT_PASSWORD` | demo MySQL only |
-| `redis.password` | `REDIS_PASSWORD` | optional |
-| `storage.s3.accessKeyId` / `secretAccessKey` | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | optional (ambient credentials otherwise) |
-| `setup.admin.password` | `APP_ADMIN_PASSWORD` (hook Secret `<fullname>-setup` only) | at least 6 characters |
+| Value                                        | Secret key                                                 | Format                                                                                                                                                                                                        |
+| -------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cattr.appKey`                               | `APP_KEY`                                                  | Laravel key, `base64:` + base64 of 32 random bytes (`php artisan key:generate --show` or `printf 'base64:%s' "$(openssl rand -base64 32)"`). The prefix is added when missing. Other lengths fail the render. |
+| `cattr.reverbAppSecret`                      | `REVERB_APP_SECRET`                                        | any random string (`openssl rand -hex 32`)                                                                                                                                                                    |
+| `database.username` / `database.password`    | `DB_USERNAME` / `DB_PASSWORD`                              |                                                                                                                                                                                                               |
+| `database.rootPassword`                      | `MYSQL_ROOT_PASSWORD`                                      | demo MySQL only                                                                                                                                                                                               |
+| `redis.password`                             | `REDIS_PASSWORD`                                           | optional                                                                                                                                                                                                      |
+| `storage.s3.accessKeyId` / `secretAccessKey` | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`              | optional (ambient credentials otherwise)                                                                                                                                                                      |
+| `setup.admin.password`                       | `APP_ADMIN_PASSWORD` (hook Secret `<fullname>-setup` only) | at least 6 characters                                                                                                                                                                                         |
 
 Caller-managed Secrets replace the values: `cattr.existingSecret` (keys
 `APP_KEY`, `REVERB_APP_SECRET`, renamable via `cattr.existingSecretKeys`),
@@ -205,7 +206,7 @@ modules:
 cattr:
   env:
     MAIL_HOST: smtp.example.com
-    MAIL_FROM_NAME: "Cattr"
+    MAIL_FROM_NAME: 'Cattr'
   extraEnv:
     - name: MAIL_PASSWORD
       valueFrom:
@@ -270,8 +271,8 @@ is never exposed.
   ingress:
     annotations:
       nginx.ingress.kubernetes.io/proxy-body-size: 512m
-      nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
-      nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: '3600'
+      nginx.ingress.kubernetes.io/proxy-send-timeout: '3600'
   ```
 - **Gateway API** (`httpRoute.enabled`, can be combined with Ingress):
   `gateway.networking.k8s.io/v1` HTTPRoute with rule `PathPrefix /app`
@@ -333,30 +334,30 @@ name reuses the kept Secret and PVCs. Delete them explicitly to drop the data.
 See [values.yaml](values.yaml) for every value with its description; the
 schema is in [values.schema.json](values.schema.json). Main groups:
 
-| Key | Default | Description |
-|---|---|---|
-| `image.registry` / `repository` / `tag` / `digest` | `ghcr.io` / `cattr-app/server` / appVersion / `""` | application image |
-| `cattr.appUrl` | `""` (required) | public URL |
-| `cattr.appKey`, `cattr.reverbAppSecret`, `cattr.existingSecret` | `""` | see Secrets |
-| `cattr.restartPolicy` | `shutdown` | `CATTR_RESTART_POLICY` |
-| `modules.backend`, `modules.frontend` | `{}` | per-side module activation by module identifier |
-| `cattr.env` | `{}` | literal environment variables shared by Cattr containers |
-| `cattr.extraEnv`, `cattr.extraEnvFrom` | `[]` | Kubernetes EnvVar/valueFrom and Secret/ConfigMap envFrom |
-| `storage.type` | `pvc` | `pvc` or `s3` |
-| `storage.pvc.*` | 20Gi RWO | `existingClaim`, `storageClass`, `size`, `accessModes`, `annotations` |
-| `storage.s3.*` | | `bucket`, `region`, `endpoint`, `url`, `usePathStyleEndpoint`, credentials |
-| `storage.runtime.sizeLimit` | `2Gi` | per-container emptyDir |
-| `redis.*` | disabled | external Redis |
-| `database.*` | | `host` (required), `port`, `name`, credentials, `existingSecret` |
-| `mysql.enabled` | `false` | demo MySQL |
-| `setup.*` | hook | `hook`, `activeDeadlineSeconds`, `backoffLimit`, `resources`, `admin.*` |
-| `web.*` | 1 replica | `octaneWorkers`/`octaneTaskWorkers` (2/2), resources, probes, `preStopSleepSeconds`, `extraEnv`, `pdb` |
-| `queue.*` | 1 replica | resources, liveness, `extraEnv`, `pdb` |
-| `scheduler.*` | | resources, liveness, `extraEnv` |
-| `podSecurityContext`, `containerSecurityContext` | restricted | |
-| `terminationGracePeriodSeconds` | `45` | |
-| `nodeSelector`, `tolerations`, `affinity`, `topologySpreadConstraints`, `priorityClassName` | | scheduling of Cattr Pods |
-| `service.*`, `ingress.*`, `httpRoute.*`, `networkPolicy.*` | | see Networking |
+| Key                                                                                         | Default                                            | Description                                                                                            |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `image.registry` / `repository` / `tag` / `digest`                                          | `ghcr.io` / `cattr-app/server` / appVersion / `""` | application image                                                                                      |
+| `cattr.appUrl`                                                                              | `""` (required)                                    | public URL                                                                                             |
+| `cattr.appKey`, `cattr.reverbAppSecret`, `cattr.existingSecret`                             | `""`                                               | see Secrets                                                                                            |
+| `cattr.restartPolicy`                                                                       | `shutdown`                                         | `CATTR_RESTART_POLICY`                                                                                 |
+| `modules.backend`, `modules.frontend`                                                       | `{}`                                               | per-side module activation by module identifier                                                        |
+| `cattr.env`                                                                                 | `{}`                                               | literal environment variables shared by Cattr containers                                               |
+| `cattr.extraEnv`, `cattr.extraEnvFrom`                                                      | `[]`                                               | Kubernetes EnvVar/valueFrom and Secret/ConfigMap envFrom                                               |
+| `storage.type`                                                                              | `pvc`                                              | `pvc` or `s3`                                                                                          |
+| `storage.pvc.*`                                                                             | 20Gi RWO                                           | `existingClaim`, `storageClass`, `size`, `accessModes`, `annotations`                                  |
+| `storage.s3.*`                                                                              |                                                    | `bucket`, `region`, `endpoint`, `url`, `usePathStyleEndpoint`, credentials                             |
+| `storage.runtime.sizeLimit`                                                                 | `2Gi`                                              | per-container emptyDir                                                                                 |
+| `redis.*`                                                                                   | disabled                                           | external Redis                                                                                         |
+| `database.*`                                                                                |                                                    | `host` (required), `port`, `name`, credentials, `existingSecret`                                       |
+| `mysql.enabled`                                                                             | `false`                                            | demo MySQL                                                                                             |
+| `setup.*`                                                                                   | hook                                               | `hook`, `activeDeadlineSeconds`, `backoffLimit`, `resources`, `admin.*`                                |
+| `web.*`                                                                                     | 1 replica                                          | `octaneWorkers`/`octaneTaskWorkers` (2/2), resources, probes, `preStopSleepSeconds`, `extraEnv`, `pdb` |
+| `queue.*`                                                                                   | 1 replica                                          | resources, liveness, `extraEnv`, `pdb`                                                                 |
+| `scheduler.*`                                                                               |                                                    | resources, liveness, `extraEnv`                                                                        |
+| `podSecurityContext`, `containerSecurityContext`                                            | restricted                                         |                                                                                                        |
+| `terminationGracePeriodSeconds`                                                             | `45`                                               |                                                                                                        |
+| `nodeSelector`, `tolerations`, `affinity`, `topologySpreadConstraints`, `priorityClassName` |                                                    | scheduling of Cattr Pods                                                                               |
+| `service.*`, `ingress.*`, `httpRoute.*`, `networkPolicy.*`                                  |                                                    | see Networking                                                                                         |
 
 ## Published releases
 

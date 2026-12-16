@@ -1,31 +1,31 @@
 import { hasRole } from '@/utils/user';
 
 export default class ProjectPolicy {
-    static create(user) {
-        return hasRole(user, 'admin') || hasRole(user, 'manager');
+  static create(user) {
+    return hasRole(user, 'admin') || hasRole(user, 'manager');
+  }
+
+  static update(user, model) {
+    if (!model) {
+      return false;
     }
 
-    static update(user, model) {
-        if (!model) {
-            return false;
-        }
+    return model.can.update;
+  }
 
-        return model.can.update;
+  static updateMembers(user, model) {
+    if (!model) {
+      return false;
     }
 
-    static updateMembers(user, model) {
-        if (!model) {
-            return false;
-        }
+    return model.can.update_members;
+  }
 
-        return model.can.update_members;
+  static delete(user, model) {
+    if (!model) {
+      return false;
     }
 
-    static delete(user, model) {
-        if (!model) {
-            return false;
-        }
-
-        return model.can.destroy;
-    }
+    return model.can.destroy;
+  }
 }

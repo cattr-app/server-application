@@ -2,15 +2,15 @@
 
 > Работа с перехватчиком инициализации модулей
 
-- - -
+---
 
-Cattr предоставляет разработчикам возможность дополнения и расширения уже существующих модулей. Для того, чтобы получить доступ к стороннему модулю после его инициализации, разработчик может воспользоваться __перехватчиком инициализации модулей__.
+Cattr предоставляет разработчикам возможность дополнения и расширения уже существующих модулей. Для того, чтобы получить доступ к стороннему модулю после его инициализации, разработчик может воспользоваться **перехватчиком инициализации модулей**.
 
-- - -
+---
 
 # ModuleLoaderInterceptor
 
-В __точке входа__ создаваемого модуля импортируйте `ModuleLoaderInterceptor`
+В **точке входа** создаваемого модуля импортируйте `ModuleLoaderInterceptor`
 
 ```javascript
 import { ModuleLoaderInterceptor } from '@/moduleLoader';
@@ -39,17 +39,17 @@ export function init(context) {
 
 Если модуль активен, он добавляется в очередь инициализации moduleInitQueue:
 
-```javascript 
-    if (moduleEnabled) {
-        moduleInitQueue.push({
-            module: md,
-            order: moduleInitData.loadOrder || 999,
-            moduleInitData,
-            fullModuleName,
-            fn,
-            type: 'local',
-        });
-    }
+```javascript
+if (moduleEnabled) {
+  moduleInitQueue.push({
+    module: md,
+    order: moduleInitData.loadOrder || 999,
+    moduleInitData,
+    fullModuleName,
+    fn,
+    type: 'local',
+  });
+}
 ```
 
 ## Событие "Все модули были загружены"

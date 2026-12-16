@@ -9,54 +9,54 @@ import { hasRole } from '@/utils/user';
  */
 
 ModuleLoaderInterceptor.on('loaded', router => {
-    const modules = Object.values(getModuleList());
-    const settingsModules = modules.filter(m => m.moduleInstance.routerPrefix === 'settings');
+  const modules = Object.values(getModuleList());
+  const settingsModules = modules.filter(m => m.moduleInstance.routerPrefix === 'settings');
 
-    function initSettingsSections(to, from, next) {
-        store.dispatch('settings/clearSections');
-        settingsModules.forEach(m => m.moduleInstance.initSettingsSections());
+  function initSettingsSections(to, from, next) {
+    store.dispatch('settings/clearSections');
+    settingsModules.forEach(m => m.moduleInstance.initSettingsSections());
 
-        next();
-    }
+    next();
+  }
 
-    function initCompanySections(to, from, next) {
-        store.dispatch('settings/clearSections');
-        settingsModules.forEach(m => m.moduleInstance.initCompanySections());
+  function initCompanySections(to, from, next) {
+    store.dispatch('settings/clearSections');
+    settingsModules.forEach(m => m.moduleInstance.initCompanySections());
 
-        if (!Object.keys(store.getters['user/user']).length) {
-            store.watch(
-                () => store.getters['user/user'],
-                user => {
-                    return hasRole(user, 'admin') ? next() : next({ name: 'forbidden' });
-                },
-            );
-        } else {
-            return hasRole(store.getters['user/user'], 'admin') ? next() : next({ name: 'forbidden' });
-        }
-    }
-
-    const settings = [
-        {
-            path: '/company',
-            redirect: { name: 'Settings.company.general' },
-            component: () => import(/* webpackChunkName: "company" */ '../views/Settings/CompanySettings.vue'),
-            meta: {
-                auth: true,
-            },
-            beforeEnter: initCompanySections,
-            children: settingsModules.flatMap(m => m.moduleInstance.getCompanySectionsRoutes()),
+    if (!Object.keys(store.getters['user/user']).length) {
+      store.watch(
+        () => store.getters['user/user'],
+        user => {
+          return hasRole(user, 'admin') ? next() : next({ name: 'forbidden' });
         },
-        {
-            path: '/settings',
-            redirect: { name: 'Users.settings.account' },
-            component: () => import(/* webpackChunkName: "settings" */ '../views/Settings/Settings.vue'),
-            meta: {
-                auth: true,
-            },
-            beforeEnter: initSettingsSections,
-            children: settingsModules.flatMap(m => m.moduleInstance.getSettingSectionsRoutes()),
-        },
-    ];
+      );
+    } else {
+      return hasRole(store.getters['user/user'], 'admin') ? next() : next({ name: 'forbidden' });
+    }
+  }
 
-    router.addRoutes(settings);
+  const settings = [
+    {
+      path: '/company',
+      redirect: { name: 'Settings.company.general' },
+      component: () => import(/* webpackChunkName: "company" */ '../views/Settings/CompanySettings.vue'),
+      meta: {
+        auth: true,
+      },
+      beforeEnter: initCompanySections,
+      children: settingsModules.flatMap(m => m.moduleInstance.getCompanySectionsRoutes()),
+    },
+    {
+      path: '/settings',
+      redirect: { name: 'Users.settings.account' },
+      component: () => import(/* webpackChunkName: "settings" */ '../views/Settings/Settings.vue'),
+      meta: {
+        auth: true,
+      },
+      beforeEnter: initSettingsSections,
+      children: settingsModules.flatMap(m => m.moduleInstance.getSettingSectionsRoutes()),
+    },
+  ];
+
+  router.addRoutes(settings);
 });

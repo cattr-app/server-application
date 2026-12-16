@@ -1,6 +1,6 @@
 package:
   name: pebble
-  version: "1.32.2"
+  version: '1.32.2'
   epoch: 0
 
   description: Canonical Pebble service manager for the Cattr runtime
@@ -30,8 +30,8 @@ pipeline:
     with:
       uri: https://github.com/canonical/pebble/releases/download/v${{package.version}}/pebble_v${{package.version}}_linux_amd64.tar.gz
       expected-sha256: 4a8f71025e7c004a8aa6530ae6f4f4236b4ec3dae59caf942a930131d1e090d7
-      strip-components: "0"
-      delete: "true"
+      strip-components: '0'
+      delete: 'true'
 
   - name: Install Pebble
     runs: |

@@ -29,25 +29,25 @@
     &:hover,
     &.at-menu__submenu--active {
       > .at-menu__submenu-title {
-        color: $blue-900!important;
+        color: $blue-900 !important;
       }
     }
   }
 
   &__item-link {
     font-weight: bold;
-    color: $grey-400!important;
+    color: $grey-400 !important;
 
     &.router-link-active {
-      color: $blue-900!important;
+      color: $blue-900 !important;
     }
 
     &:hover {
-      color: $blue-900!important;
+      color: $blue-900 !important;
     }
 
     &::after {
-      background-color: $blue-900!important;
+      background-color: $blue-900 !important;
     }
   }
 }

@@ -10,18 +10,18 @@
 
 ```javascript
 context.registerVuexModule({
-	state: {
-		//...
-	},
-	mutations: {
-		//...
-	},
-	getters: {
-		//...
-	},
-	actions: {
-		//...
-	}
+  state: {
+    //...
+  },
+  mutations: {
+    //...
+  },
+  getters: {
+    //...
+  },
+  actions: {
+    //...
+  },
 });
 ```
 
@@ -33,11 +33,11 @@ context.registerVuexModule({
 
 ```javascript
 context.registerVuexModule({
-	actions: {
-		init(context) {
-			//...
-		}
-	}
+  actions: {
+    init(context) {
+      //...
+    },
+  },
 });
 ```
 

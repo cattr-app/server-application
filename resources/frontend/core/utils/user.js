@@ -6,5 +6,5 @@ import { store } from '@/store';
  * @param {*} roleName
  */
 export function hasRole(user, roleName) {
-    return user.role_id === store.getters['roles/roles'][roleName];
+  return user.role_id === store.getters['roles/roles'][roleName];
 }

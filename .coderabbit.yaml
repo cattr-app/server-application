@@ -1,11 +1,11 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 
-language: "en-US"
+language: 'en-US'
 
 early_access: false
 
 reviews:
-  profile: "assertive"
+  profile: 'assertive'
 
   request_changes_workflow: true
 
@@ -24,7 +24,7 @@ reviews:
     drafts: false
     auto_incremental_review: true
     base_branches:
-      - "^release/.*$"
+      - '^release/.*$'
 
 chat:
   auto_reply: true

@@ -1,6 +1,6 @@
 # Route guard
 
-- - -
+---
 
 Route guard lets you limit routes access depending on according conditions, e.g. only authorized users with the specific rule set can view this page.
 
@@ -11,12 +11,12 @@ To allow unauthorized users the route access, add the `auth` field with the `fal
 
 ```javascript
 context.addRoute({
-    path: '/users',
-    name: 'users',
-    meta: {
-    	auth: false
-    },
-    component: () => import('./views/Users.vue')
+  path: '/users',
+  name: 'users',
+  meta: {
+    auth: false,
+  },
+  component: () => import('./views/Users.vue'),
 });
 ```
 
@@ -26,12 +26,12 @@ To limit users the route access based on the specific ruleset, add the `permissi
 
 ```javascript
 context.addRoute({
-    path: '/users',
-    name: 'users',
-    meta: {
-    	permissions: ['users/create', 'users/list']
-    },
-    component: () => import('./views/Users.vue')
+  path: '/users',
+  name: 'users',
+  meta: {
+    permissions: ['users/create', 'users/list'],
+  },
+  component: () => import('./views/Users.vue'),
 });
 ```
 

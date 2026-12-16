@@ -9,12 +9,12 @@ export const E2E_STUB_MARKER = 'cattr-e2e-test-stub-module-chunk';
 window.__E2E_TEST_STUB__ = { evaluated: true, initialized: false, marker: E2E_STUB_MARKER };
 
 export const ModuleConfig = {
-    routerPrefix: 'test-stub',
-    loadOrder: 999,
-    moduleName: 'Test_Stub',
+  routerPrefix: 'test-stub',
+  loadOrder: 999,
+  moduleName: 'Test_Stub',
 };
 
 export function init(context) {
-    window.__E2E_TEST_STUB__.initialized = true;
-    return context;
+  window.__E2E_TEST_STUB__.initialized = true;
+  return context;
 }

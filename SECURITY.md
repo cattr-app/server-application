@@ -11,7 +11,7 @@ A minor release line means a `MAJOR.MINOR.x` series. For example, if the latest 
 When only one stable minor release line exists, only that line is supported.
 
 | Version                                                           | Supported          |
-|-------------------------------------------------------------------|--------------------|
+| ----------------------------------------------------------------- | ------------------ |
 | Latest stable minor release line                                  | :white_check_mark: |
 | Previous stable minor release line, if one exists                 | :white_check_mark: |
 | Older stable releases                                             | :x:                |

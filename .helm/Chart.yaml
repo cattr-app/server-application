@@ -6,8 +6,8 @@ type: application
 # version comes from the helm/vX.Y.Z tag, appVersion is the highest stable
 # application release (see ci/release-metadata.sh).
 version: 0.0.0
-appVersion: "0.0.0"
-kubeVersion: ">=1.27.0-0"
+appVersion: '0.0.0'
+kubeVersion: '>=1.27.0-0'
 keywords:
   - cattr
   - time-tracking

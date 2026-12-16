@@ -20,7 +20,7 @@ To store the additional non-tipisized properties, you can use the `App\Models\Pr
 
 Let's create a `Settings` helper to store the integration's settings in `Property`:
 
-__Modules/JiraIntegration/Entities/Settings.php__
+**Modules/JiraIntegration/Entities/Settings.php**
 
 ```php
 <?php
@@ -104,7 +104,7 @@ class Settings
 
 Let's create a controller to get and save company's settings. Controller template can be created with the `php artisan module:make-controller <controller name> <module name>` command.
 
-__Modules/JiraIntegration/Http/Controllers/CompanySettingsController.php__
+**Modules/JiraIntegration/Http/Controllers/CompanySettingsController.php**
 
 ```php
 <?php
@@ -159,7 +159,7 @@ class CompanySettingsController extends Controller
 
 User settings' controller:
 
-__Modules/JiraIntegration/Http/Controllers/CompanySettingsController.php__
+**Modules/JiraIntegration/Http/Controllers/CompanySettingsController.php**
 
 ```php
 <?php
@@ -225,7 +225,7 @@ class SettingsController extends Controller
 
 To let users call the `SettingsController`'s endpoints, we need to give them the `integration.jira` permission by default. To do that, we'll need to add the `role.actions.list` event subscription in the `JiraIntegrationServiceProvider`.
 
-__Modules/JiraIntegration/Providers/JiraIntegrationServiceProvider.php__
+**Modules/JiraIntegration/Providers/JiraIntegrationServiceProvider.php**
 
 ```php
 public function boot()
@@ -246,7 +246,7 @@ public function boot()
 
 ### Routing
 
-__Modules/JiraIntegration/Routes/api.php__
+**Modules/JiraIntegration/Routes/api.php**
 
 ```php
 <?php
@@ -261,7 +261,7 @@ Route::middleware('auth:api')->group(function (Router $router) {
 });
 ```
 
-__Modules/JiraIntegration/Providers/RouteServiceProvider.php__
+**Modules/JiraIntegration/Providers/RouteServiceProvider.php**
 
 ```php
 <?php
@@ -292,7 +292,7 @@ The `php artisan module:make-controller <controller name> <module name>` creates
 
 Let's create the `ProjectRelation` and `TaskRelation` models to compare the projects and tasks' IDs from Jira with Cattr's ones:
 
-__Modules/JiraIntegration/Entities/ProjectRelation.php__
+**Modules/JiraIntegration/Entities/ProjectRelation.php**
 
 ```php
 <?php
@@ -324,7 +324,7 @@ class ProjectRelation extends Model
 }
 ```
 
-__Modules/JiraIntegration/Entities/TaskRelation.php__
+**Modules/JiraIntegration/Entities/TaskRelation.php**
 
 ```php
 <?php
@@ -471,7 +471,7 @@ To send the queries to Jira, you can use the [lesstif/php-jira-rest-client](http
 
 Let's create a service that loads tasks from Jira:
 
-__Modules/JiraIntegration/Services/SyncTasks.php__
+**Modules/JiraIntegration/Services/SyncTasks.php**
 
 ```php
 <?php
@@ -653,7 +653,7 @@ class SyncTasks
 
 Let's create a console command to call the task sync service. You can generate the console command's template with the `php artisan module:make-command <command name> <module name>` command.
 
-__Modules/JiraIntegration/Console/SyncTasks.php__
+**Modules/JiraIntegration/Console/SyncTasks.php**
 
 ```php
 <?php
@@ -686,7 +686,7 @@ class SyncTasks extends Command
 
 Register the command in the `JiraIntegrationServiceProvider`:
 
-__Modules/JiraIntegration/Providers/JiraIntegrationServiceProvider.php__
+**Modules/JiraIntegration/Providers/JiraIntegrationServiceProvider.php**
 
 ```php
 protected function registerCommands()
@@ -701,7 +701,7 @@ protected function registerCommands()
 
 Create the `ScheduleServiceProvider` to call the commands by the cron:
 
-__Modules/JiraIntegration/Providers/ScheduleServiceProvider.php__
+**Modules/JiraIntegration/Providers/ScheduleServiceProvider.php**
 
 ```php
 <?php
@@ -739,7 +739,7 @@ public function register()
 
 Let's create a `TimeRelation` to store the intervals info that should be synced with Jira:
 
-__Modules/JiraIntegration/Entities/TimeRelation.php__
+**Modules/JiraIntegration/Entities/TimeRelation.php**
 
 ```php
 <?php
@@ -844,7 +844,7 @@ class AddJiraTimeConstraints extends Migration
 
 To automatically create the `TimeRelation` when creating the `TimeInterval`, you can subscribe to the `answer.success.item.create.timeinterval` event in the `JiraIntegrationServiceProvider`.
 
-__Modules/JiraIntegration/Providers/JiraIntegrationServiceProvider.php__
+**Modules/JiraIntegration/Providers/JiraIntegrationServiceProvider.php**
 
 ```php
 Filter::listen('answer.success.item.create.timeinterval', static function ($data) {
@@ -869,7 +869,7 @@ Filter::listen('answer.success.item.create.timeinterval', static function ($data
 
 Create the `SyncTime` service to send the time intervals to Jira:
 
-__Modules/JiraIntegration/Services/SyncTime.php__
+**Modules/JiraIntegration/Services/SyncTime.php**
 
 ```php
 <?php
@@ -966,7 +966,7 @@ class SyncTime
 
 To call the time intervals send command, create the console command:
 
-__Modules/JiraIntegration/Console/SyncTime.php__
+**Modules/JiraIntegration/Console/SyncTime.php**
 
 ```php
 <?php
@@ -999,7 +999,7 @@ class SyncTime extends Command
 
 Register the command in the `JiraIntegrationServiceProvider`:
 
-__Modules/JiraIntegration/Providers/JiraIntegrationServiceProvider.php__
+**Modules/JiraIntegration/Providers/JiraIntegrationServiceProvider.php**
 
 ```php
 protected function registerCommands()
@@ -1015,7 +1015,7 @@ protected function registerCommands()
 
 Add the command call by cron in the `ScheduleServiceProvider`:
 
-__Modules/JiraIntegration/Providers/ScheduleServiceProvider.php__
+**Modules/JiraIntegration/Providers/ScheduleServiceProvider.php**
 
 ```php
 public function boot()

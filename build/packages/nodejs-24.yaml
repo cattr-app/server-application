@@ -1,6 +1,6 @@
 package:
   name: nodejs-local
-  version: "24.21.0"
+  version: '24.21.0'
   epoch: 1
 
   description: Pinned Node.js 24 runtime for the Cattr builder on Wolfi
@@ -16,7 +16,7 @@ package:
       - nodejs-24=${{vars.nodejs-version}}
 
 vars:
-  nodejs-version: "24.21.0-r1"
+  nodejs-version: '24.21.0-r1'
 
 environment:
   contents:

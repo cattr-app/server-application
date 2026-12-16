@@ -1,6 +1,6 @@
 package:
   name: corepack-local
-  version: "0.36.0"
+  version: '0.36.0'
   epoch: 0
 
   description: Corepack package manager bridge for Node.js
@@ -32,7 +32,7 @@ pipeline:
     with:
       uri: https://github.com/nodejs/corepack/releases/download/v${{package.version}}/corepack.tgz
       expected-sha256: 9128cfe26aee0c99f4fc68c15c6b8b12309a68be0de2c012cdfea2a463cb722f
-      delete: "true"
+      delete: 'true'
 
   - name: Install Corepack
     runs: |

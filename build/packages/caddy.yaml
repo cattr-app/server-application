@@ -1,6 +1,6 @@
 package:
   name: caddy-local
-  version: "2.11.7"
+  version: '2.11.7'
   epoch: 0
 
   description: Caddy HTTP server built from upstream source for Cattr
@@ -22,7 +22,7 @@ environment:
       - ca-certificates-bundle
       - go-1.26
   environment:
-    CGO_ENABLED: "0"
+    CGO_ENABLED: '0'
 
 pipeline:
   - uses: git-checkout

@@ -56,18 +56,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      contents: read  # checkout only
+      contents: read # checkout only
     outputs:
       version: ${{ steps.classify.outputs.version }}
       latest: ${{ steps.classify.outputs.latest }}
       application_tags: ${{ steps.classify.outputs.application_tags }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           # Needed to tell whether this tag is the highest stable version
@@ -85,10 +85,10 @@ jobs:
     needs: release-metadata
 
     permissions:
-      contents: read  # checkout
-      packages: write  # push runtime/builder images to GHCR
-      id-token: write  # OIDC token for Sigstore signing of attestations
-      attestations: write  # store build provenance attestations
+      contents: read # checkout
+      packages: write # push runtime/builder images to GHCR
+      id-token: write # OIDC token for Sigstore signing of attestations
+      attestations: write # store build provenance attestations
 
     # step-security/harden-runner is not used here: it does not support jobs
     # that run entirely in a `container:` on GitHub-hosted runners (it needs
@@ -115,7 +115,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -125,7 +125,7 @@ jobs:
           git config --global --add safe.directory "${GITHUB_WORKSPACE}"
 
       - name: Setup crane
-        uses: imjasonh/setup-crane@feee3b6bb0d4c68370f256a4502498c9227e5c6b  # v0.7
+        uses: imjasonh/setup-crane@feee3b6bb0d4c68370f256a4502498c9227e5c6b # v0.7
         with:
           version: v0.22.1
 
@@ -322,7 +322,7 @@ jobs:
 
       - name: Attest runtime image
         if: steps.check.outputs.runtime_exists != 'true'
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-name: ${{ env.RUNTIME_IMAGE }}
           subject-digest: ${{ steps.publish_runtime.outputs.digest }}
@@ -374,7 +374,7 @@ jobs:
 
       - name: Attest builder image
         if: steps.check.outputs.builder_exists != 'true'
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-name: ${{ env.RUNTIME_IMAGE }}
           subject-digest: ${{ steps.publish_builder.outputs.digest }}
@@ -420,25 +420,25 @@ jobs:
       - runtime-images
 
     permissions:
-      contents: read  # checkout
-      packages: write  # push the server image to GHCR
-      id-token: write  # OIDC token for Sigstore signing of attestations
-      attestations: write  # store build provenance attestations
+      contents: read # checkout
+      packages: write # push the server image to GHCR
+      id-token: write # OIDC token for Sigstore signing of attestations
+      attestations: write # store build provenance attestations
 
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
       - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Build Cattr server
         id: build
-        uses: redhat-actions/buildah-build@719e3c40d8af9790c23eca13f7daa339f2867034  # v3.1.0
+        uses: redhat-actions/buildah-build@719e3c40d8af9790c23eca13f7daa339f2867034 # v3.1.0
         with:
           context: .
 
@@ -475,7 +475,7 @@ jobs:
 
       - name: Push Cattr server
         id: push
-        uses: redhat-actions/push-to-registry@94ade333c38ecc0e60e94785125d9a52ca423b37  # v3.0.0
+        uses: redhat-actions/push-to-registry@94ade333c38ecc0e60e94785125d9a52ca423b37 # v3.0.0
         with:
           image: ${{ steps.build.outputs.image }}
           tags: ${{ steps.build.outputs.tags }}
@@ -486,7 +486,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Attest Cattr server
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-name: ${{ env.REGISTRY_NAMESPACE }}/${{ env.APP_IMAGE }}
           subject-digest: ${{ steps.push.outputs.digest }}

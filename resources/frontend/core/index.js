@@ -27,31 +27,31 @@ Vue.use(Gate);
 installGlobalComponents(Vue);
 
 if (process.env.NODE_ENV === 'development') {
-    window.system = {};
+  window.system = {};
 }
 
 let app;
 
 async function bootstrap() {
-    // External modules are fetched as separate chunks, so routes are registered asynchronously.
-    await localModuleLoader(router);
+  // External modules are fetched as separate chunks, so routes are registered asynchronously.
+  await localModuleLoader(router);
 
-    if ('serviceWorker' in navigator) {
-        const wb = new Workbox('/service-worker.js');
+  if ('serviceWorker' in navigator) {
+    const wb = new Workbox('/service-worker.js');
 
-        wb.register();
-    }
+    wb.register();
+  }
 
-    routerInit();
+  routerInit();
 
-    app = new Vue({
-        router,
-        store,
-        i18n,
-        render: h => h(App),
-    }).$mount('#app');
+  app = new Vue({
+    router,
+    store,
+    i18n,
+    render: h => h(App),
+  }).$mount('#app');
 
-    return app;
+  return app;
 }
 
 // Resolves with the root instance; a failed module load rejects (and surfaces as an unhandled rejection).

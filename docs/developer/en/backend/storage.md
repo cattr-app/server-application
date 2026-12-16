@@ -2,11 +2,11 @@
 
 Cattr keeps three kinds of files. Each of them lives either on the local disk (`storage/app`, a volume / PVC) or in an S3-compatible bucket (AWS S3, MinIO, ...).
 
-| Files | Disk | Selected by | Local location | S3 key prefix |
-|---|---|---|---|---|
-| Screenshots and thumbnails | default disk | `FILESYSTEM_DISK=local\|s3` | `storage/app/screenshots/` | `<AWS_ROOT>/screenshots/` |
-| Task attachments | `attachments` | `ATTACHMENTS_DISK=local\|s3` | `storage/app/attachments/` | `<AWS_ROOT>/attachments/` |
-| Generated reports | `reports` | `REPORTS_DISK=local\|s3` | `storage/app/public/reports/` (served at `/storage`) | `<AWS_ROOT>/reports/` |
+| Files                      | Disk          | Selected by                  | Local location                                       | S3 key prefix             |
+| -------------------------- | ------------- | ---------------------------- | ---------------------------------------------------- | ------------------------- |
+| Screenshots and thumbnails | default disk  | `FILESYSTEM_DISK=local\|s3`  | `storage/app/screenshots/`                           | `<AWS_ROOT>/screenshots/` |
+| Task attachments           | `attachments` | `ATTACHMENTS_DISK=local\|s3` | `storage/app/attachments/`                           | `<AWS_ROOT>/attachments/` |
+| Generated reports          | `reports`     | `REPORTS_DISK=local\|s3`     | `storage/app/public/reports/` (served at `/storage`) | `<AWS_ROOT>/reports/`     |
 
 Temporary files (uploads being processed, local copies of archives) always stay on the local disk of the container (`storage/app/tmp`).
 
@@ -14,15 +14,15 @@ Offline screenshot archives (`POST /api/offline-sync/upload-screenshots`) are th
 
 ## S3 settings
 
-| Variable | Meaning |
-|---|---|
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | credentials |
-| `AWS_DEFAULT_REGION` | region, `us-east-1` by default (any value for MinIO) |
-| `AWS_BUCKET` | bucket, shared by all S3-backed disks |
-| `AWS_ROOT` | optional key prefix inside the bucket |
-| `AWS_ENDPOINT` | endpoint of a non-AWS service, e.g. `https://minio.example.com`; presigned links are signed for this host (see below) |
-| `AWS_USE_PATH_STYLE_ENDPOINT` | `true` for MinIO and most self-hosted services |
-| `AWS_TEMPORARY_URL` | optional; replaces the scheme, host and port of presigned links, only for a CDN / proxy that preserves the signed host (see below) |
+| Variable                                     | Meaning                                                                                                                            |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | credentials                                                                                                                        |
+| `AWS_DEFAULT_REGION`                         | region, `us-east-1` by default (any value for MinIO)                                                                               |
+| `AWS_BUCKET`                                 | bucket, shared by all S3-backed disks                                                                                              |
+| `AWS_ROOT`                                   | optional key prefix inside the bucket                                                                                              |
+| `AWS_ENDPOINT`                               | endpoint of a non-AWS service, e.g. `https://minio.example.com`; presigned links are signed for this host (see below)              |
+| `AWS_USE_PATH_STYLE_ENDPOINT`                | `true` for MinIO and most self-hosted services                                                                                     |
+| `AWS_TEMPORARY_URL`                          | optional; replaces the scheme, host and port of presigned links, only for a CDN / proxy that preserves the signed host (see below) |
 
 The bucket stays private: browsers get presigned links only.
 

@@ -1,15 +1,14 @@
 {
-    "$schema": "https://cdn.jsdelivr.net/npm/oxfmt@0.83.0/configuration_schema.json",
-    "printWidth": 120,
-    "tabWidth": 4,
-    "useTabs": false,
-    "semi": true,
-    "singleQuote": true,
-    "trailingComma": "all",
-    "bracketSpacing": true,
-    "arrowParens": "avoid",
-    "endOfLine": "lf",
-    "vueIndentScriptAndStyle": true,
-    "sortPackageJson": false,
-    "ignorePatterns": ["resources/frontend/generated/**"]
+  "$schema": "https://cdn.jsdelivr.net/npm/oxfmt@0.83.0/configuration_schema.json",
+  "printWidth": 120,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "bracketSpacing": true,
+  "arrowParens": "avoid",
+  "endOfLine": "lf",
+  "vueIndentScriptAndStyle": true,
+  "sortPackageJson": false,
+  "ignorePatterns": ["resources/frontend/generated/**", ".helm/templates/**"]
 }
