@@ -58,8 +58,6 @@ spec:
               valueFrom:
                 secretKeyRef:
                   {{- include "cattr.secretRef" (merge (dict "var" "DB_PASSWORD") $sec) | nindent 18 }}
-          args:
-            - --log-bin-trust-function-creators=1
           {{- with .Values.mysql.containerSecurityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
