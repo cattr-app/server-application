@@ -68,3 +68,6 @@ erd.svg
 
 /mise.helm.toml
 /mise.helm.lock
+
+/mise.lint.toml
+/mise.lint.lock
