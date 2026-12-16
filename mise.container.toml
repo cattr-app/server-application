@@ -1,0 +1,14 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
+[tools]
+caddy = "2.11.7"
+
+[tools."github:canonical/pebble"]
+version = "1.32.2"
+asset_pattern = "pebble_v*_linux_amd64.tar.gz"
+bin = "pebble"
+
+[tools."github:aptible/supercronic"]
+version = "0.2.49"
+asset_pattern = "supercronic-linux-amd64"
+rename_exe = "supercronic"

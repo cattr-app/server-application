@@ -1,8 +1,7 @@
 name: Image scan
 
-# Scheduled Trivy scan of the published images. Wolfi packages in the base
-# images receive CVEs between releases; new alerts here signal that a
-# base-image rebuild (IMAGE_BUILD_REVISION / build/base/rebuild) is due.
+# Scheduled scan of the published application image. The runtime and
+# application are now shipped together; no separate base image is published.
 
 on:
   schedule:
@@ -30,8 +29,6 @@ jobs:
           # Latest stable application release (release.yml tags it `latest`).
           - name: server
             image: ghcr.io/cattr-app/server:latest
-          - name: server-runtime
-            image: ghcr.io/cattr-app/server-runtime:runtime-latest
     env:
       # See the Trivy note in pr-checks.yml: official image pinned by digest
       # instead of the (once tag-hijacked) trivy-action.

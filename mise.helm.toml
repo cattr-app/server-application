@@ -1,0 +1,7 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
+[tools]
+helm = "3.19.0"
+kubeconform = "0.6.7"
+yq = "4.44.3"
+crane = "0.22.1"

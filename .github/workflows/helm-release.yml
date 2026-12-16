@@ -33,13 +33,12 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+      - name: Set up mise tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: v3.19.0
-
-      - uses: imjasonh/setup-crane@feee3b6bb0d4c68370f256a4502498c9227e5c6b # v0.7
-        with:
-          version: v0.22.1
+          version: 2026.12.8
+          mise_env: helm
+          install_args: helm kubeconform yq crane
 
       - name: Resolve versions and validate branch
         id: meta
@@ -56,10 +55,7 @@ jobs:
           }
 
       - name: Lint and validate chart
-        uses: docker://alpine/k8s@sha256:d50424976a0a888d2531f13035dce45c004ec2b6f877f233005ba35c0d61be5d # 1.34.12
-        with:
-          entrypoint: sh
-          args: .helm/ci/check.sh
+        run: sh .helm/ci/check.sh
 
       # A re-run of a failed release reuses the archive packaged by the first attempt:
       # a fresh `helm package` is not byte-identical (it records timestamps), so it could

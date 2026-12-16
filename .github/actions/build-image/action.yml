@@ -1,0 +1,66 @@
+name: Build Cattr image
+description: Build the same OCI image in CI and releases, using the GHCR layer cache.
+inputs:
+  version:
+    description: Application version (not IMAGE_VERSION).
+    required: true
+  tags:
+    description: Local image tags.
+    required: true
+  registry-token:
+    description: GHCR token, read-only on PRs and read/write on trusted builds.
+    required: true
+  cache-write:
+    description: Publish newly built intermediate layers (trusted jobs only).
+    default: 'false'
+outputs:
+  image:
+    description: Local image name.
+    value: ${{ steps.build.outputs.image }}
+  tags:
+    description: Local image tags.
+    value: ${{ steps.build.outputs.tags }}
+  image-with-tag:
+    description: Local image reference.
+    value: ${{ steps.build.outputs.image-with-tag }}
+runs:
+  using: composite
+  steps:
+    - name: Authenticate Buildah to GHCR
+      shell: bash
+      env:
+        GHCR_TOKEN: ${{ inputs.registry-token }}
+      run: |
+        set -euo pipefail
+        printf '%s' "$GHCR_TOKEN" | buildah login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+    - name: Build Cattr server
+      id: build
+      uses: redhat-actions/buildah-build@719e3c40d8af9790c23eca13f7daa339f2867034 # v3.1.0
+      with:
+        context: .
+        containerfiles: ./Dockerfile
+        image: server
+        tags: ${{ inputs.tags }}
+        arch: amd64
+        oci: true
+        layers: true
+        squash: false
+        build-args: |
+          APP_VERSION=${{ inputs.version }}
+        annotations: |
+          org.opencontainers.image.source=https://github.com/cattr-app/server-application
+          org.opencontainers.image.revision=${{ github.sha }}
+          org.opencontainers.image.version=${{ inputs.version }}
+          org.opencontainers.image.vendor=Cattr
+          org.opencontainers.image.description=Cattr server application - self-hosted time tracking with project management, reports, screenshots, activity tracking and public API
+        extra-args: |
+          --jobs=3
+          --pull=always
+          --cache-from=ghcr.io/cattr-app/server-build-cache
+          ${{ inputs.cache-write == 'true' && '--cache-to=ghcr.io/cattr-app/server-build-cache' || '' }}
+
+    - name: Clear build registry credentials
+      if: always()
+      shell: bash
+      run: buildah logout ghcr.io || true

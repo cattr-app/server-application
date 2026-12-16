@@ -14,7 +14,6 @@
     "source": "https://github.com/cattr-app/server-application"
   },
   "require": {
-    "php": "^8.3",
     "ext-gd": "*",
     "ext-intl": "*",
     "ext-json": "*",

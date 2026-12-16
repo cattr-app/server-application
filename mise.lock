@@ -2,58 +2,10 @@
 
 lockfile_version = 5
 
-[[tools."aqua:pnpm/pnpm"]]
-version = "12.16.1"
-backend = "aqua:pnpm/pnpm"
-specifiers = ["12.16.1"]
-
-[tools."aqua:pnpm/pnpm"."platforms.linux-arm64"]
-checksum = "sha256:f5847699e5d528f8f8e9bcfb385e58cb9fba7482af1b1aa7b70737be42277f81"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.16.1/pnpm-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/681916052"
-provenance = "github-attestations"
-
-[tools."aqua:pnpm/pnpm"."platforms.linux-arm64-musl"]
-checksum = "sha256:1bb5df66cef8ec77089167e52111ce4515ea36c465ca3068e1ac96fe0338bcc1"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.16.1/pnpm-linux-arm64-musl.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/681916055"
-provenance = "github-attestations"
-
-[tools."aqua:pnpm/pnpm"."platforms.linux-x64"]
-checksum = "sha256:565ff81174a14f6f7bd5d84c1b17e51031a80230d370a1fe24be5d16bd02a825"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.16.1/pnpm-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/681916059"
-provenance = "github-attestations"
-
-[tools."aqua:pnpm/pnpm"."platforms.linux-x64-musl"]
-checksum = "sha256:2ce798ca1565730137fb9b1871b17297e195a06383de69f3d76041b64a4c4e72"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.16.1/pnpm-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/681916054"
-provenance = "github-attestations"
-
-[tools."aqua:pnpm/pnpm"."platforms.macos-arm64"]
-checksum = "sha256:6661212a6ec725634b0d3268e5bc9408e3152506dab5997891e38fa1ef22bf9c"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.16.1/pnpm-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/681916062"
-provenance = "github-attestations"
-
-[tools."aqua:pnpm/pnpm"."platforms.macos-x64"]
-checksum = "sha256:f2c52f20f631a31011a6e33e3812d136db89c4a5c1d23123b92cbe62ecec82a6"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.16.1/pnpm-darwin-x64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/681916060"
-provenance = "github-attestations"
-
-[tools."aqua:pnpm/pnpm"."platforms.windows-x64"]
-checksum = "sha256:253cd5caa8cdf3859a92995bdf1819d3b433690157616cc372af00d22eb0c6a4"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.16.1/pnpm-win32-x64.zip"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/681916063"
-provenance = "github-attestations"
-
 [[tools.hk]]
 version = "2.17.0"
 backend = "packslip:github.com/jdx/hk"
 specifiers = ["2.17.0"]
-unsupported_platforms = ["macos-x64"]
 
 [tools.hk."platforms.linux-arm64"]
 checksum = "sha256:4047c05417dc301a932798982522f14f72a78cdc860eeb599b89bcf077c93e8a"
@@ -94,7 +46,7 @@ repository_ids = { repository = "922514152" }
 [[tools.node]]
 version = "24.21.0"
 backend = "core:node"
-specifiers = ["24.21"]
+specifiers = ["24.21.0"]
 
 [tools.node."platforms.linux-arm64"]
 checksum = "sha256:724282c3b43aec998aa9527380465b45d229e021b58035f5f4f63095eabfe5d5"
@@ -116,10 +68,6 @@ url = "https://unofficial-builds.nodejs.org/download/release/v24.21.0/node-v24.2
 checksum = "sha256:bed7eea5325e1108f32ce5228ddd6a5f0f08a499ee42aa7442aea583702f6057"
 url = "https://nodejs.org/dist/v24.21.0/node-v24.21.0-darwin-arm64.tar.gz"
 
-[tools.node."platforms.macos-x64"]
-checksum = "sha256:1462cb3b3046b815cf8ea436d3da450ec1a9f11dac7e5a46b0ada5305d7e8097"
-url = "https://nodejs.org/dist/v24.21.0/node-v24.21.0-darwin-x64.tar.gz"
-
 [tools.node."platforms.windows-x64"]
 checksum = "sha256:158f7685b44de51f6c0df1d153526cbcd3e1bc739a8dfc607721cef75de9e541"
 url = "https://nodejs.org/dist/v24.21.0/node-v24.21.0-win-x64.zip"
@@ -133,3 +81,73 @@ specifiers = ["0.83.0"]
 version = "1.98.0"
 backend = "npm:oxlint"
 specifiers = ["1.98.0"]
+
+[[tools.php]]
+version = "8.3.37"
+backend = "vfox:php"
+specifiers = ["8.3.37"]
+
+[tools.php."platforms.linux-arm64"]
+checksum = "sha256:24f27409e3d034ee3f65023a3ed5fb41cddf7cb73ae1fcc5e4084aeff73bd5e3"
+url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.3.37-cli-linux-aarch64.tar.gz"
+
+[tools.php."platforms.linux-arm64-musl"]
+checksum = "sha256:24f27409e3d034ee3f65023a3ed5fb41cddf7cb73ae1fcc5e4084aeff73bd5e3"
+url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.3.37-cli-linux-aarch64.tar.gz"
+
+[tools.php."platforms.linux-x64"]
+checksum = "sha256:35d90101dc004c640e3a14a87429cc799348c9b5fed1a767105fa258ba9b0b03"
+url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.3.37-cli-linux-x86_64.tar.gz"
+
+[tools.php."platforms.linux-x64-musl"]
+checksum = "sha256:35d90101dc004c640e3a14a87429cc799348c9b5fed1a767105fa258ba9b0b03"
+url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.3.37-cli-linux-x86_64.tar.gz"
+
+[tools.php."platforms.macos-arm64"]
+checksum = "sha256:aebd05bbd01d4627ee6e9dcd1adf4ebeed6ac947d85ee194ec188e5e52300ee2"
+url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.3.37-cli-macos-aarch64.tar.gz"
+
+[tools.php."platforms.windows-x64"]
+checksum = "sha256:51d4fd9cd660bc4e477d44510333710f8ad97a08559c2e06ad5ea82fe635444c"
+url = "https://dl.static-php.dev/v3/php-bin/spc-max/php-8.3.37-cli-win.zip"
+
+[[tools.pnpm]]
+version = "12.16.1"
+backend = "aqua:pnpm/pnpm"
+specifiers = ["12.16.1"]
+
+[tools.pnpm."platforms.linux-arm64"]
+checksum = "sha256:f5847699e5d528f8f8e9bcfb385e58cb9fba7482af1b1aa7b70737be42277f81"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.16.1/pnpm-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/681916052"
+provenance = "github-attestations"
+
+[tools.pnpm."platforms.linux-arm64-musl"]
+checksum = "sha256:1bb5df66cef8ec77089167e52111ce4515ea36c465ca3068e1ac96fe0338bcc1"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.16.1/pnpm-linux-arm64-musl.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/681916055"
+provenance = "github-attestations"
+
+[tools.pnpm."platforms.linux-x64"]
+checksum = "sha256:565ff81174a14f6f7bd5d84c1b17e51031a80230d370a1fe24be5d16bd02a825"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.16.1/pnpm-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/681916059"
+provenance = "github-attestations"
+
+[tools.pnpm."platforms.linux-x64-musl"]
+checksum = "sha256:2ce798ca1565730137fb9b1871b17297e195a06383de69f3d76041b64a4c4e72"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.16.1/pnpm-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/681916054"
+provenance = "github-attestations"
+
+[tools.pnpm."platforms.macos-arm64"]
+checksum = "sha256:6661212a6ec725634b0d3268e5bc9408e3152506dab5997891e38fa1ef22bf9c"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.16.1/pnpm-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/681916062"
+provenance = "github-attestations"
+
+[tools.pnpm."platforms.windows-x64"]
+checksum = "sha256:253cd5caa8cdf3859a92995bdf1819d3b433690157616cc372af00d22eb0c6a4"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.16.1/pnpm-win32-x64.zip"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/681916063"
+provenance = "github-attestations"

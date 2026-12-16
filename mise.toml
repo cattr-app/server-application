@@ -3,7 +3,6 @@
 min_version = "2026.12.6"
 
 [settings]
-idiomatic_version_file_enable_tools = ["node"]
 npm.package_manager = "pnpm"
 lockfile = true
 
@@ -11,16 +10,27 @@ lockfile = true
 auto_sync = true
 prune = true
 
-[tools]
-hk = "2.17.0"
+[plugins]
+php = "https://github.com/verzly/mise-php"
 
-"aqua:pnpm/pnpm" = "12.16.1"
+[tools]
+php = "8.3.37"
+node = "24.21.0"
+pnpm = "12.16.1"
+
+hk = "2.17.0"
 
 "npm:oxlint" = "1.98.0"
 "npm:oxfmt" = "0.83.0"
 
 [env]
 HK_MISE = 1
+PHP_INI_SCAN_DIR = "{{config_root}}/runtime/php/conf.d"
+
+[env._.php]
+prebuilt_static = true
+skip_deps = true
+prebuilt_static_flavor = "bulk"
 
 [tasks.setup-hooks]
 description = "Install optional local Git hooks"

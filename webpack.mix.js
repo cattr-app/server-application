@@ -19,6 +19,7 @@ process.env.MIX_DOCKER_VERSION = process.env.IMAGE_VERSION;
 process.env.MIX_REVERB_APP_KEY = process.env.REVERB_APP_KEY;
 
 mix
+  .setPublicPath('public')
   .before(() => {
     compiler();
   })
