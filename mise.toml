@@ -1,9 +1,11 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
 min_version = "2026.12.6"
 
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
 npm.package_manager = "pnpm"
-locked = true
+lockfile = true
 
 [settings.skills]
 auto_sync = true
