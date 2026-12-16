@@ -86,6 +86,18 @@ class QueryHelper
     }
 
     /**
+     * Whether the filter asks for a search that none of the requested fields lets the model serve.
+     *
+     * `apply()` skips such a search, so the model would be returned unsearched. A caller that merges
+     * several models into one result uses this to let a model that cannot be searched contribute nothing.
+     */
+    public static function searchHasNoApplicableFields(Model $model, array $filter): bool
+    {
+        return isset($filter['search']['query'], $filter['search']['fields'])
+            && self::filterSearchFields($model, $filter['search']['fields']) === [];
+    }
+
+    /**
      * Whether a filter key names a relation of the model. Only public methods declared to return
      * a Relation qualify, so a filter can never call an arbitrary model method such as save().
      */
