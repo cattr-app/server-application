@@ -27,6 +27,77 @@ class QueryHelper
     ];
 
     /**
+     * Whether the model has such a column and a request may filter by it: hidden attributes never qualify.
+     *
+     * The schema and the database match column names case-insensitively, so the hidden attributes are
+     * compared the same way, otherwise "PASSWORD" would pass for "password".
+     *
+     * `$columns` is the lowercase column listing of the model's table when the caller already has it,
+     * which spares one schema query per checked column.
+     *
+     * @param string[]|null $columns
+     */
+    private static function isFilterableColumn(Model $model, string $column, ?array $columns = null): bool
+    {
+        if (in_array(strtolower($column), array_map('strtolower', $model->getHidden()), true)) {
+            return false;
+        }
+
+        return $columns === null
+            ? Schema::hasColumn($model->getTable(), $column)
+            : in_array(strtolower($column), $columns, true);
+    }
+
+    /**
+     * Keeps only the search fields that name a filterable column of the model or, as "relation.column",
+     * of one of its relations. Anything else is dropped.
+     *
+     * The column listing of every table is read at most once per call, however many fields are requested.
+     *
+     * @param string[] $fields
+     *
+     * @return string[]
+     */
+    private static function filterSearchFields(Model $model, array $fields): array
+    {
+        $listings = [];
+        $columnsOf = static function (Model $model) use (&$listings): array {
+            return $listings[$model->getTable()]
+                ??= array_map('strtolower', Schema::getColumnListing($model->getTable()));
+        };
+
+        $fields = array_unique(array_filter($fields, 'is_string'));
+
+        return array_values(array_filter($fields, static function (string $field) use ($model, $columnsOf): bool {
+            $parts = explode('.', $field);
+
+            if (count($parts) === 1) {
+                return self::isFilterableColumn($model, $parts[0], $columnsOf($model));
+            }
+
+            if (count($parts) !== 2 || !self::isRelation($model, $parts[0])) {
+                return false;
+            }
+
+            $related = $model->{$parts[0]}()->getModel();
+
+            return self::isFilterableColumn($related, $parts[1], $columnsOf($related));
+        }));
+    }
+
+    /**
+     * Whether the filter asks for a search that none of the requested fields lets the model serve.
+     *
+     * `apply()` skips such a search, so the model would be returned unsearched. A caller that merges
+     * several models into one result uses this to let a model that cannot be searched contribute nothing.
+     */
+    public static function searchHasNoApplicableFields(Model $model, array $filter): bool
+    {
+        return isset($filter['search']['query'], $filter['search']['fields'])
+            && self::filterSearchFields($model, $filter['search']['fields']) === [];
+    }
+
+    /**
      * Whether a filter key names a relation of the model. Only public methods declared to return
      * a Relation qualify, so a filter can never call an arbitrary model method such as save().
      */
@@ -88,7 +159,12 @@ class QueryHelper
         }
 
         if (isset($filter['search']['query'], $filter['search']['fields'])) {
-            $query = self::buildSearchQuery($query, $filter['search']['query'], $filter['search']['fields']);
+            $query = self::buildSearchQuery(
+                $query,
+                $model,
+                $filter['search']['query'],
+                $filter['search']['fields']
+            );
         }
 
         if (isset($filter['where'])) {
@@ -103,9 +179,8 @@ class QueryHelper
                     }
 
                     $relations[$domain][$filterParam] = $param;
-                } elseif (Schema::hasColumn($table, $key) &&
-                    !in_array($key, static::RESERVED_REQUEST_KEYWORDS, true) &&
-                    !in_array($key, $model->getHidden(), true)
+                } elseif (!in_array($key, static::RESERVED_REQUEST_KEYWORDS, true) &&
+                    self::isFilterableColumn($model, $key)
                 ) {
                     [$operator, $value] = is_array($param) ? array_values($param) : ['=', $param];
 
@@ -180,23 +255,24 @@ class QueryHelper
      *
      * @return Builder
      */
-    private static function buildSearchQuery(Builder $query, string $search, array $fields): Builder
+    private static function buildSearchQuery(Builder $query, Model $model, string $search, array $fields): Builder
     {
+        $fields = self::filterSearchFields($model, $fields);
+
+        if ($fields === []) {
+            return $query;
+        }
+
         $value = "%$search%";
 
         return $query->where(static function ($query) use ($value, $fields) {
-            $field = array_shift($fields);
-            if (str_contains($field, '.')) {
-                [$relation, $relationField] = explode('.', $field);
-                $query->whereHas($relation, static fn(Builder $query) => $query->where($relationField, 'like', $value));
-            } else {
-                $query->where($field, 'like', $value);
-            }
-
             foreach ($fields as $field) {
                 if (str_contains($field, '.')) {
                     [$relation, $relationField] = explode('.', $field);
-                    $query->orWhereHas($relation, static fn(Builder $query) => $query->where($relationField, 'like', $value));
+                    $query->orWhereHas(
+                        $relation,
+                        static fn(Builder $query) => $query->where($relationField, 'like', $value)
+                    );
                 } else {
                     $query->orWhere($field, 'like', $value);
                 }
