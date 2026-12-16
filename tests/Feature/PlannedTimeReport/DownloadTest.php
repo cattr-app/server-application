@@ -156,6 +156,8 @@ class DownloadTest extends TestCase
             $this->assertTrue($zip->open($path));
             $content = $zip->getFromName('xl/sharedStrings.xml');
             $zip->close();
+            $this->assertIsString($content);
+            $content = html_entity_decode($content, ENT_QUOTES | ENT_XML1, 'UTF-8');
         } else {
             $content = file_get_contents($path);
         }
