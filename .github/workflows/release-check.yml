@@ -42,5 +42,5 @@ jobs:
       - name: Check that CI and release use the same build action
         run: |
           set -euo pipefail
-          grep -Fq 'uses: ./.github/actions/build-image' .github/workflows/container.yml
-          grep -Fq 'uses: ./.github/actions/build-image' .github/workflows/release.yml
+          grep -Fq 'uses: $/.github/actions/build-image' .github/workflows/container.yml
+          grep -Fq 'uses: $/.github/actions/build-image' .github/workflows/release.yml
