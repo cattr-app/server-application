@@ -68,7 +68,7 @@ accounts:
 
   # The base image itself is already non-root. The final Dockerfile keeps the
   # same UID/GID and never switches to root at container startup.
-  run-as: 10000
+  run-as: '10000'
 
 # This is a base image. The Cattr application image defines its real entrypoint.
 entrypoint:

@@ -54,7 +54,7 @@ accounts:
       uid: 10000
       gid: 10000
 
-  run-as: 10000
+  run-as: '10000'
 
 entrypoint:
   command: /bin/sh

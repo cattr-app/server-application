@@ -12,6 +12,8 @@ prune = true
 [tools]
 hk = "2.17.0"
 
+"aqua:pnpm/pnpm" = "12.16.1"
+
 "npm:oxlint" = "1.98.0"
 "npm:oxfmt" = "0.83.0"
 
