@@ -10,7 +10,6 @@ import i18n from '@/i18n';
 import { getTextColor } from '@/utils/color';
 import { formatDate, formatDurationString } from '@/utils/time';
 import { VueEditor } from 'vue2-editor';
-import TaskComments from './components/TaskComments';
 import TaskHistory from './components/TaskHistory';
 import TimeEstimate from './components/TimeEstimate.vue';
 import DateInput from './components/DateInput';

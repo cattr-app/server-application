@@ -139,7 +139,9 @@
                 } else {
                     this.scrollPos = newScrollPos;
                 }
-                setScroll ? await this.setScroll() : null;
+                if (setScroll) {
+                    await this.setScroll();
+                }
                 this.draw.viewbox(this.scrollPos, 20, clientWidth, height);
             },
             async onMove(e) {
@@ -261,6 +263,9 @@
                         for (const day of Object.keys(userTime)) {
                             const column = -start.diff(day, 'days');
                             const duration = userTime[day];
+                            // TODO: Reuse content width calculated once per rendering pass.
+                            // Verify that DOM dimensions remain stable throughout rendering.
+                            // oxlint-disable-next-line no-await-in-loop
                             const left = (column * (await this.contentWidth())) / this.columns;
                             const total = 60 * 60 * this.workingHours;
                             const progress = duration / total;
@@ -296,6 +301,10 @@
                     }
                     // Horizontal grid lines
                     if (row > 0) {
+                        // TODO: Calculate content width once per rendering pass instead of
+                        // awaiting Vue updates and recalculating it for every row.
+                        // Verify rendering and resize behavior before changing the update timing.
+                        // oxlint-disable-next-line no-await-in-loop
                         draw.line(0, 0, await this.contentWidth(), 0)
                             .move(0, top)
                             .stroke({ color: '#dfe5ed', width: 1 })

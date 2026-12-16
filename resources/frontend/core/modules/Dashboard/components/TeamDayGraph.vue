@@ -255,7 +255,9 @@
                 } else {
                     this.scrollPos = newScrollPos;
                 }
-                setScroll ? await this.setScroll() : null;
+                if (setScroll) {
+                    await this.setScroll();
+                }
                 this.draw.viewbox(this.scrollPos, 20, clientWidth, height);
             },
             async onMove(e) {
@@ -345,6 +347,10 @@
 
                     // Horizontal grid lines
                     if (row > 0) {
+                        // TODO: Calculate content width once per rendering pass instead of
+                        // awaiting Vue updates and recalculating it for every row.
+                        // Verify rendering and resize behavior before changing the update timing.
+                        // oxlint-disable-next-line no-await-in-loop
                         draw.line(0, 0, await this.contentWidth(), 0)
                             .move(0, top)
                             .stroke({ color: '#DFE5ED', width: 1 });

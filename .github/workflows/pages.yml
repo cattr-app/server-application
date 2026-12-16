@@ -85,7 +85,7 @@ jobs:
           export APP_VERSION="${APP_VERSION#v}"
           php artisan scramble:export --path="${OPENAPI_SPEC}" --no-interaction
 
-      - name: Set up Node.js and pnpm
+      - name: Set up development tools
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca  # v5.6.0
         with:
           # Versions come from .nvmrc and package.json, not mise.toml.

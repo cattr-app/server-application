@@ -69,12 +69,12 @@
                 this.setBase(data.data.base);
                 this.setSelectedFields(data.data.fields);
                 this.setCalendarData({
-                    type: sessionStorage?.getItem('amazingcat.session.storage.universalreport' + '.type') ?? 'day',
+                    type: sessionStorage?.getItem('amazingcat.session.storage.universalreport.type') ?? 'day',
                     end:
-                        sessionStorage?.getItem('amazingcat.session.storage.universalreport' + '.end') ??
+                        sessionStorage?.getItem('amazingcat.session.storage.universalreport.end') ??
                         moment().format('YYYY-MM-DD'),
                     start:
-                        sessionStorage?.getItem('amazingcat.session.storage.universalreport' + '.start') ??
+                        sessionStorage?.getItem('amazingcat.session.storage.universalreport.start') ??
                         moment().format('YYYY-MM-DD'),
                 });
             } catch (error) {

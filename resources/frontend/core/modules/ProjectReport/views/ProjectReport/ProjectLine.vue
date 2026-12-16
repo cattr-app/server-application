@@ -263,7 +263,7 @@
                 return Math.floor((seconds * 100) / totalTime);
             },
             getHourRow(screenshots) {
-                return new Array(this.screenshotsPerRow).fill(null).map((el, i) => screenshots[i] || el);
+                return Array.from({ length: this.screenshotsPerRow }, (_, i) => screenshots[i] || null);
             },
         },
     };

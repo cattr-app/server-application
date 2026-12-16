@@ -55,8 +55,10 @@ const responseErrorInterceptor = async error => {
                 duration: 5000,
             });
             if (isObject(error.response.data.error.fields)) {
-                for (const [fieldName, msgArr] of Object.entries(error.response.data.error.fields)) {
+                for (const msgArr of Object.values(error.response.data.error.fields)) {
                     for (const msg of msgArr) {
+                        // Preserve Vue update cycles between notifications.
+                        // oxlint-disable-next-line no-await-in-loop
                         await Vue.prototype.$nextTick();
                         Vue.prototype.$Notify.warning({
                             title: 'Warning',

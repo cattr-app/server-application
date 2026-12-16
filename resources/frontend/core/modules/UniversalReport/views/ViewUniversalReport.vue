@@ -56,10 +56,10 @@
             try {
                 const { data } = await service.generate(this.$route.params.id, {
                     start_at:
-                        sessionStorage?.getItem('amazingcat.session.storage.universalreport' + '.start') ??
+                        sessionStorage?.getItem('amazingcat.session.storage.universalreport.start') ??
                         moment().format('YYYY-MM-DD'),
                     end_at:
-                        sessionStorage?.getItem('amazingcat.session.storage.universalreport' + '.end') ??
+                        sessionStorage?.getItem('amazingcat.session.storage.universalreport.end') ??
                         moment().format('YYYY-MM-DD'),
                 });
 

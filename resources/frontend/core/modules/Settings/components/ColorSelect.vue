@@ -103,12 +103,14 @@
 
                         //if not have last free interval
                         if (lastIndex === i && curEl.end !== 100) {
-                            return [...accum, { start: curEl.end + 1, end: 100 }];
+                            accum.push({ start: curEl.end + 1, end: 100 });
+                            return accum;
                         }
 
                         //if there's no Overtime, we can add it
                         if (lastIndex === i && curEl.start !== 100) {
-                            return [...accum, { start: 100, end: '' }];
+                            accum.push({ start: 100, end: '' });
+                            return accum;
                         }
 
                         // if the interval is 100
@@ -118,7 +120,8 @@
 
                         // if there's free interval
                         if (arr[index].start - 1 !== curEl.end) {
-                            return [...accum, { start: curEl.end + 1, end: arr[index].start - 1 }];
+                            accum.push({ start: curEl.end + 1, end: arr[index].start - 1 });
+                            return accum;
                         }
 
                         return accum;

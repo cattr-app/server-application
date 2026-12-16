@@ -70,9 +70,11 @@
             ...mapGetters('dashboard', ['tasks', 'intervals', 'timezone']),
             ...mapGetters('user', ['user']),
             projects() {
-                return Object.keys(this.tasks)
-                    .map(taskID => this.tasks[taskID])
-                    .reduce((projects, task) => ({ ...projects, [task.project_id]: task.project }), {});
+                return Object.fromEntries(
+                    Object.keys(this.tasks)
+                        .map(taskID => this.tasks[taskID])
+                        .map(task => [task.project_id, task.project]),
+                );
             },
         },
         mounted() {

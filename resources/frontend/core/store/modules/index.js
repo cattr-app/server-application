@@ -5,7 +5,7 @@ const requireModule = require.context('.', true, /^(?!.*(actions|mutations|gette
 const modules = {};
 
 requireModule.keys().forEach(fn => {
-    if (/\.unit\.js$/.test(fn)) {
+    if (fn.endsWith('.unit.js')) {
         return undefined;
     }
 

@@ -55,10 +55,9 @@ const getters = {
                 return projects;
             }, {});
 
-            return {
-                ...result,
-                [userID]: projects,
-            };
+            result[userID] = projects;
+
+            return result;
         }, {});
     },
     timePerDay: (state, getters) => {
@@ -72,10 +71,9 @@ const getters = {
                 return _.mergeWith({}, result, event.durationByDay, _.add);
             }, {});
 
-            return {
-                ...result,
-                [userID]: userTimePerDay,
-            };
+            result[userID] = userTimePerDay;
+
+            return result;
         }, {});
     },
     timezone: state => state.timezone,

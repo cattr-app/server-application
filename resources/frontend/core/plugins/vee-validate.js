@@ -3,8 +3,8 @@ import i18n from '@/i18n';
 import * as validationRules from 'vee-validate/dist/rules';
 import isEmail from 'validator/lib/isEmail';
 
-for (const rule in validationRules) {
-    extend(rule, validationRules[rule]);
+for (const [rule, validator] of Object.entries(validationRules)) {
+    extend(rule, validator);
 }
 
 configure({

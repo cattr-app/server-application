@@ -44,10 +44,7 @@ ModuleLoaderInterceptor.on('loaded', router => {
                 auth: true,
             },
             beforeEnter: initCompanySections,
-            children: settingsModules.reduce(
-                (total, m) => [...total, ...m.moduleInstance.getCompanySectionsRoutes()],
-                [],
-            ),
+            children: settingsModules.flatMap(m => m.moduleInstance.getCompanySectionsRoutes()),
         },
         {
             path: '/settings',
@@ -57,10 +54,7 @@ ModuleLoaderInterceptor.on('loaded', router => {
                 auth: true,
             },
             beforeEnter: initSettingsSections,
-            children: settingsModules.reduce(
-                (total, m) => [...total, ...m.moduleInstance.getSettingSectionsRoutes()],
-                [],
-            ),
+            children: settingsModules.flatMap(m => m.moduleInstance.getSettingSectionsRoutes()),
         },
     ];
 

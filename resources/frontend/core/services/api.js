@@ -4,10 +4,6 @@ import axios from 'axios';
 export default class ApiService extends StoreService {
     storeNs = 'user';
 
-    constructor(context) {
-        super(context);
-    }
-
     /**
      * @param params
      * @returns {Promise<AxiosResponse<T>>}

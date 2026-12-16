@@ -310,6 +310,8 @@
                     this.currentUploadIndex = i;
                     this.isLoading = true;
                     try {
+                        // Upload files sequentially to preserve per-file progress tracking.
+                        // oxlint-disable-next-line no-await-in-loop
                         const result = await this.taskService.uploadAttachment(file, this.onUploadProgress.bind(this));
                         if (result.success) {
                             this.rows.push(result.data);

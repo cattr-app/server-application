@@ -243,10 +243,11 @@
             const filters = gridData.filters || [];
             const filterFields = gridData.filterFields || [];
             const loadedFilters = filterFields.reduce((obj, filter) => {
-                const loaded =
-                    ['user-select', 'project-select', 'status-select'].indexOf(filter.fieldOptions.type) === -1;
+                obj[filter.key] = !['user-select', 'project-select', 'status-select'].includes(
+                    filter.fieldOptions.type,
+                );
 
-                return { ...obj, [filter.key]: loaded };
+                return obj;
             }, {});
 
             return {

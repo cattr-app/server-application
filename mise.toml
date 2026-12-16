@@ -1,9 +1,23 @@
+min_version = "2026.12.6"
+
 [settings]
 idiomatic_version_file_enable_tools = ["node", "pnpm"]
+npm.package_manager = "pnpm"
+locked = true
+
+[settings.skills]
+auto_sync = true
+prune = true
 
 [tools]
-hk = { version = "2.11.1", lazy = true }
+hk = "2.17.0"
+
+"npm:oxlint" = "1.98.0"
+"npm:oxfmt" = "0.83.0"
+
+[env]
+HK_MISE = 1
 
 [tasks.setup-hooks]
 description = "Install optional local Git hooks"
-run = "hk install --mise"
+run = "hk install"

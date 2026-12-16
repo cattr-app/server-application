@@ -2,9 +2,6 @@ import TasksService from '@/services/resource/task.service';
 import UserService from '@/services/resource/user.service';
 import UniversalReportService from './service/universal-report.service';
 import ProjectsService from '@/services/resource/project.service';
-import _ from 'lodash';
-
-const service = new UniversalReportService();
 
 const state = {
     name: '',

@@ -135,12 +135,18 @@
 
                 return userIntervals.intervals
                     .map(interval => interval.task)
-                    .reduce((obj, task) => ({ ...obj, [task.id]: task }), {});
+                    .reduce((obj, task) => {
+                        obj[task.id] = task;
+                        return obj;
+                    }, {});
             },
             projects() {
                 return Object.keys(this.tasks)
                     .map(taskID => this.tasks[taskID])
-                    .reduce((projects, task) => ({ ...projects, [task.project_id]: task.project }), {});
+                    .reduce((projects, task) => {
+                        projects[task.project_id] = task.project;
+                        return projects;
+                    }, {});
             },
         },
         data() {
@@ -264,7 +270,9 @@
                 } else {
                     this.scrollPos = newScrollPos;
                 }
-                setScroll ? await this.setScroll() : null;
+                if (setScroll) {
+                    await this.setScroll();
+                }
                 this.draw.viewbox(this.scrollPos, 0, clientWidth, height);
             },
             async onMove(e) {

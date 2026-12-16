@@ -75,3 +75,5 @@ erd.svg
 /test-results/
 /playwright-report/
 /tests/e2e/.auth/
+
+/mise.local.toml
