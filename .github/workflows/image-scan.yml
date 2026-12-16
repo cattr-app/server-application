@@ -73,11 +73,18 @@ jobs:
             echo '```'
           } >> "${GITHUB_STEP_SUMMARY}"
 
+      - name: Set up mise tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.8
+          install_args: --locked
+          cache: false
+
       - name: Normalize SARIF fingerprints
         env:
           IMAGE_NAME: ${{ matrix.name }}
         run: |
-          python3 .github/scripts/trivy-sarif-fingerprints.py \
+          mise run --skip-tools ci:normalize-trivy-sarif \
             "${RUNNER_TEMP}/trivy.sarif" "${IMAGE_NAME}" \
             "${RUNNER_TEMP}/trivy-normalized.sarif"
 

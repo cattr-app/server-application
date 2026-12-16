@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+//MISE description="Normalize Trivy SARIF fingerprints for GitHub code scanning"
+
+const { createHash } = require('node:crypto');
+const { readFileSync, writeFileSync } = require('node:fs');
+
+const [source, image, output] = process.argv.slice(2);
+if (process.argv.length !== 5 || !source || !image || !output) {
+  console.error('Usage: ci:normalize-trivy-sarif <input> <image-name> <output>');
+  process.exit(2);
+}
+
+const report = JSON.parse(readFileSync(source, 'utf8'));
+for (const run of report.runs) {
+  const seen = new Set();
+  for (const result of run.results ?? []) {
+    const packageLine = result.message.text
+      .split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/u)
+      .find((line) => line.startsWith('Package: '));
+    if (packageLine === undefined) {
+      throw new Error(`Missing Package: line for ${result.ruleId}`);
+    }
+
+    const pkg = packageLine.slice('Package: '.length);
+    const uri = result.locations[0].physicalLocation.artifactLocation.uri;
+    // Keep Python json.dumps(..., separators=(",", ":"), ensure_ascii=True)
+    // byte-for-byte, including both UTF-16 halves of non-BMP characters.
+    // The identity excludes image digests, installed versions and severity.
+    const identity = JSON.stringify([image, result.ruleId, pkg, uri])
+      .replace(/[\x7f-\uffff]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
+    const fingerprint = `${createHash('sha256').update(identity, 'utf8').digest('hex')}:1`;
+    if (seen.has(fingerprint)) {
+      throw new Error(`Ambiguous Trivy finding identity: ${identity}`);
+    }
+    seen.add(fingerprint);
+    (result.partialFingerprints ??= {}).primaryLocationLineHash = fingerprint;
+  }
+}
+writeFileSync(output, `${JSON.stringify(report, null, 2)}\n`);
