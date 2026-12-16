@@ -76,13 +76,13 @@ class ResetCommand extends Command
             $modules = array_keys(Module::getOrdered());
 
             if ($modules !== []) {
-              // module:seed (nwidart/laravel-modules 13) seeds only the modules passed as arguments
-              // and prompts for them when the list is empty, so pass every enabled module explicitly.
-              $this->call(ModuleSeedCommand::class, [
-                  'module' => $modules,
-                  '--force' => true,
-                  '--no-interaction' => true,
-              ]);
+                // module:seed (nwidart/laravel-modules 13) seeds only the modules passed as arguments
+                // and prompts for them when the list is empty, so pass every enabled module explicitly.
+                $this->call(ModuleSeedCommand::class, [
+                    'module' => $modules,
+                    '--force' => true,
+                    '--no-interaction' => true,
+                ]);
             }
         }
 
