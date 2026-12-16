@@ -1,10 +1,21 @@
-amends "package://github.com/jdx/hk/releases/download/v2.11.1/hk@2.11.1#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.11.1/hk@2.11.1#/Builtins.pkl"
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
 
 hooks {
   ["commit-msg"] {
     steps {
       ["conventional-commit"] = Builtins.check_conventional_commit
     }
+  }
+}
+
+steps {
+  ["eslint"] = (Builtins.eslint) {
+    check = "pnpm exec eslint {{files}}"
+    fix = "pnpm exec eslint --fix {{files}}"
+  }
+  ["oxlint"] = Builtins.ox_lint
+  ["oxfmt"] = (Builtins.oxfmt) {
+    depends = List("eslint", "oxlint")
   }
 }

@@ -12,20 +12,20 @@ export const FINISHED_CLEANUP_STATUSES = ['completed', 'skipped', 'failed'];
  * whether a cleanup is running.
  */
 export function cleanupStatus(storage) {
-    const thinning = (storage && storage.thinning) || {};
+  const thinning = (storage && storage.thinning) || {};
 
-    if (thinning.status) {
-        return thinning.status;
-    }
+  if (thinning.status) {
+    return thinning.status;
+  }
 
-    return thinning.now ? 'running' : 'idle';
+  return thinning.now ? 'running' : 'idle';
 }
 
 /**
  * Whether a cleanup is queued or running.
  */
 export function isCleanupActive(storage) {
-    return ACTIVE_CLEANUP_STATUSES.includes(cleanupStatus(storage));
+  return ACTIVE_CLEANUP_STATUSES.includes(cleanupStatus(storage));
 }
 
 /**
@@ -33,13 +33,13 @@ export function isCleanupActive(storage) {
  * finished cleanup that was never observed as active (status left from an earlier run).
  */
 export function finishedCleanupStatus(previous, current) {
-    if (!isCleanupActive(previous)) {
-        return null;
-    }
+  if (!isCleanupActive(previous)) {
+    return null;
+  }
 
-    const status = cleanupStatus(current);
+  const status = cleanupStatus(current);
 
-    return FINISHED_CLEANUP_STATUSES.includes(status) ? status : null;
+  return FINISHED_CLEANUP_STATUSES.includes(status) ? status : null;
 }
 
 /**
@@ -49,103 +49,103 @@ export function finishedCleanupStatus(previous, current) {
  * A response is applied only if no later request has been applied already, and nothing is applied after stop().
  */
 export function createStoragePoller({
-    fetch,
-    onUpdate,
-    onError = () => {},
-    isActive = isCleanupActive,
-    isHidden = () => false,
-    activeInterval = 10000,
-    idleInterval = 60000,
-    timers = { setTimeout, clearTimeout },
+  fetch,
+  onUpdate,
+  onError = () => {},
+  isActive = isCleanupActive,
+  isHidden = () => false,
+  activeInterval = 10000,
+  idleInterval = 60000,
+  timers = { setTimeout, clearTimeout },
 }) {
-    let timer = null;
-    let stopped = true;
-    let requested = 0;
-    let applied = 0;
-    let failed = false;
-    let active = false;
+  let timer = null;
+  let stopped = true;
+  let requested = 0;
+  let applied = 0;
+  let failed = false;
+  let active = false;
 
-    /**
-     * Replaces the pending timer with the next poll, unless the poller is stopped.
-     */
-    function schedule() {
-        timers.clearTimeout(timer);
-        timer = null;
+  /**
+   * Replaces the pending timer with the next poll, unless the poller is stopped.
+   */
+  function schedule() {
+    timers.clearTimeout(timer);
+    timer = null;
 
-        if (stopped) {
-            return;
-        }
-
-        timer = timers.setTimeout(tick, active || failed ? activeInterval : idleInterval);
+    if (stopped) {
+      return;
     }
 
-    /**
-     * Timer callback: polls now, or postpones the poll while the page is hidden.
-     */
-    function tick() {
-        timer = null;
+    timer = timers.setTimeout(tick, active || failed ? activeInterval : idleInterval);
+  }
 
-        if (isHidden()) {
-            schedule();
-            return;
-        }
+  /**
+   * Timer callback: polls now, or postpones the poll while the page is hidden.
+   */
+  function tick() {
+    timer = null;
 
-        refresh();
+    if (isHidden()) {
+      schedule();
+      return;
     }
 
-    /**
-     * Fetches the storage info and applies it unless a later response has been applied or the poller is stopped.
-     */
-    async function refresh() {
-        const id = ++requested;
+    refresh();
+  }
 
-        try {
-            const storage = await fetch();
+  /**
+   * Fetches the storage info and applies it unless a later response has been applied or the poller is stopped.
+   */
+  async function refresh() {
+    const id = ++requested;
 
-            if (stopped || id < applied) {
-                return;
-            }
+    try {
+      const storage = await fetch();
 
-            applied = id;
-            failed = false;
-            active = isActive(storage);
-            onUpdate(storage);
-        } catch (error) {
-            if (stopped || id < applied) {
-                return;
-            }
+      if (stopped || id < applied) {
+        return;
+      }
 
-            applied = id;
-            failed = true;
-            onError(error);
-        }
+      applied = id;
+      failed = false;
+      active = isActive(storage);
+      onUpdate(storage);
+    } catch (error) {
+      if (stopped || id < applied) {
+        return;
+      }
 
-        // Only the latest request decides when to poll next
-        if (id === requested) {
-            schedule();
-        }
+      applied = id;
+      failed = true;
+      onError(error);
     }
 
-    return {
-        start() {
-            stopped = false;
-            return refresh();
-        },
-        stop() {
-            stopped = true;
-            timers.clearTimeout(timer);
-            timer = null;
-        },
-        refresh,
-        /**
-         * Discards the responses of requests already sent, e.g. sent before a cleanup was requested.
-         */
-        invalidate() {
-            applied = ++requested;
-        },
-        setActive(value) {
-            active = value;
-            schedule();
-        },
-    };
+    // Only the latest request decides when to poll next
+    if (id === requested) {
+      schedule();
+    }
+  }
+
+  return {
+    start() {
+      stopped = false;
+      return refresh();
+    },
+    stop() {
+      stopped = true;
+      timers.clearTimeout(timer);
+      timer = null;
+    },
+    refresh,
+    /**
+     * Discards the responses of requests already sent, e.g. sent before a cleanup was requested.
+     */
+    invalidate() {
+      applied = ++requested;
+    },
+    setActive(value) {
+      active = value;
+      schedule();
+    },
+  };
 }

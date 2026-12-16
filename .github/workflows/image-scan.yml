@@ -1,8 +1,7 @@
 name: Image scan
 
-# Scheduled Trivy scan of the published images. Wolfi packages in the base
-# images receive CVEs between releases; new alerts here signal that a
-# base-image rebuild (IMAGE_BUILD_REVISION / build/base/rebuild) is due.
+# Scheduled scan of the published application image. The runtime and
+# application are now shipped together; no separate base image is published.
 
 on:
   schedule:
@@ -22,7 +21,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      security-events: write  # Upload SARIF to GitHub code scanning.
+      security-events: write # Upload SARIF to GitHub code scanning.
     strategy:
       fail-fast: false
       matrix:
@@ -30,15 +29,13 @@ jobs:
           # Latest stable application release (release.yml tags it `latest`).
           - name: server
             image: ghcr.io/cattr-app/server:latest
-          - name: server-runtime
-            image: ghcr.io/cattr-app/server-runtime:runtime-latest
     env:
       # See the Trivy note in pr-checks.yml: official image pinned by digest
       # instead of the (once tag-hijacked) trivy-action.
-      TRIVY_IMAGE: aquasec/trivy@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c  # 0.76.1
+      TRIVY_IMAGE: aquasec/trivy@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c # 0.76.1
     steps:
       # upload-sarif resolves the commit and ref from the checkout.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -85,7 +82,7 @@ jobs:
             "${RUNNER_TEMP}/trivy-normalized.sarif"
 
       - name: Upload SARIF
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea  # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: ${{ runner.temp }}/trivy-normalized.sarif
           category: trivy-image-${{ matrix.name }}

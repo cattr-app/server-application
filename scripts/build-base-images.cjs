@@ -12,7 +12,7 @@ const DEFAULT_CACHE_VOLUME = 'cattr-base-build-cache';
 const DEFAULT_SDK_IMAGE = 'ghcr.io/wolfi-dev/sdk:latest';
 
 function usage() {
-    console.log(`Usage: pnpm run build:base [--builder | --runtime] [--images-only]
+  console.log(`Usage: pnpm run build:base [--builder | --runtime] [--images-only]
 
 Build the Cattr Wolfi base images from this working tree and load them into Podman.
 No Bash, Melange, apko or other Unix tools are required on the host.
@@ -36,69 +36,65 @@ Temporary OCI archives are removed after podman load.`);
 }
 
 function options(argv) {
-    let target = 'all';
-    let mode = 'full';
-    for (const arg of argv) {
-        switch (arg) {
-            case '--builder':
-                target = 'builder';
-                break;
-            case '--runtime':
-                target = 'runtime';
-                break;
-            case '--images-only':
-                mode = 'images-only';
-                break;
-            case '-h':
-            case '--help':
-                return null;
-            default:
-                throw new Error(`Unknown argument: ${arg}`);
-        }
+  let target = 'all';
+  let mode = 'full';
+  for (const arg of argv) {
+    switch (arg) {
+      case '--builder':
+        target = 'builder';
+        break;
+      case '--runtime':
+        target = 'runtime';
+        break;
+      case '--images-only':
+        mode = 'images-only';
+        break;
+      case '-h':
+      case '--help':
+        return null;
+      default:
+        throw new Error(`Unknown argument: ${arg}`);
     }
-    return { target, mode };
+  }
+  return { target, mode };
 }
 
 function runPodman(args, input) {
-    return new Promise((resolve, reject) => {
-        const child = spawn('podman', args, {
-            stdio: [input === undefined ? 'inherit' : 'pipe', 'inherit', 'inherit'],
-            windowsHide: true,
-        });
-        child.on('error', reject);
-        if (input !== undefined) {
-            // A failing `podman run` may close stdin early; its exit code
-            // still provides the actionable diagnostic in that case.
-            child.stdin.on('error', err => {
-                if (err.code !== 'EPIPE') reject(err);
-            });
-            child.stdin.end(input, 'utf8');
-        }
-        child.on('close', (code, signal) => {
-            if (code === 0) resolve();
-            else
-                reject(
-                    new Error(
-                        `podman ${args[0]} failed (exit ${code ?? 'unknown'}${signal ? `, signal ${signal}` : ''})`,
-                    ),
-                );
-        });
+  return new Promise((resolve, reject) => {
+    const child = spawn('podman', args, {
+      stdio: [input === undefined ? 'inherit' : 'pipe', 'inherit', 'inherit'],
+      windowsHide: true,
     });
+    child.on('error', reject);
+    if (input !== undefined) {
+      // A failing `podman run` may close stdin early; its exit code
+      // still provides the actionable diagnostic in that case.
+      child.stdin.on('error', err => {
+        if (err.code !== 'EPIPE') reject(err);
+      });
+      child.stdin.end(input, 'utf8');
+    }
+    child.on('close', (code, signal) => {
+      if (code === 0) resolve();
+      else
+        reject(new Error(`podman ${args[0]} failed (exit ${code ?? 'unknown'}${signal ? `, signal ${signal}` : ''})`));
+    });
+  });
 }
 
 function imageExists(ref) {
-    return new Promise((resolve, reject) => {
-        const child = spawn('podman', ['image', 'exists', ref], {
-            stdio: 'ignore',
-            windowsHide: true,
-        });
-        child.on('error', reject);
-        child.on('close', (code, signal) => {
-            if (code === 0) resolve(true);
-            else if (code === 1) resolve(false);
-            else reject(new Error(`podman image exists failed for ${ref} (exit ${code}, signal ${signal ?? '-'})`));
-        });
+  return new Promise((resolve, reject) => {
+    const child = spawn('podman', ['image', 'exists', ref], {
+      stdio: 'ignore',
+      windowsHide: true,
     });
+    child.on('error', reject);
+    child.on('close', (code, signal) => {
+      if (code === 0) resolve(true);
+      else if (code === 1) resolve(false);
+      else reject(new Error(`podman image exists failed for ${ref} (exit ${code}, signal ${signal ?? '-'})`));
+    });
+  });
 }
 
 // This shell script runs INSIDE the Linux SDK container, never on the host.
@@ -218,94 +214,90 @@ done
 `;
 
 async function main() {
-    const parsed = options(process.argv.slice(2));
-    if (parsed === null) {
-        usage();
-        return;
+  const parsed = options(process.argv.slice(2));
+  if (parsed === null) {
+    usage();
+    return;
+  }
+  const { mode, target } = parsed;
+  // Resolve relative to the script itself, not the caller's working directory.
+  const root = path.resolve(__dirname, '..');
+  const required = [
+    'build/base/builder/apko.yaml',
+    'build/base/runtime/apko.yaml',
+    'build/packages/php83.yaml',
+    'build/packages/caddy.yaml',
+    'build/packages/nodejs-24.yaml',
+    'build/packages/pebble.yaml',
+    'build/packages/composer.yaml',
+    'build/packages/corepack.yaml',
+  ];
+  for (const file of required) {
+    const requiredPath = path.join(root, ...file.split('/'));
+    if (!fs.existsSync(requiredPath)) {
+      throw new Error(`Missing build input ${requiredPath}; check the repository checkout and script location.`);
     }
-    const { mode, target } = parsed;
-    // Resolve relative to the script itself, not the caller's working directory.
-    const root = path.resolve(__dirname, '..');
-    const required = [
-        'build/base/builder/apko.yaml',
-        'build/base/runtime/apko.yaml',
-        'build/packages/php83.yaml',
-        'build/packages/caddy.yaml',
-        'build/packages/nodejs-24.yaml',
-        'build/packages/pebble.yaml',
-        'build/packages/composer.yaml',
-        'build/packages/corepack.yaml',
-    ];
-    for (const file of required) {
-        const requiredPath = path.join(root, ...file.split('/'));
-        if (!fs.existsSync(requiredPath)) {
-            throw new Error(`Missing build input ${requiredPath}; check the repository checkout and script location.`);
-        }
+  }
+
+  // Create temporary archives in the project tree: Podman Machine on macOS
+  // and Windows is much more likely to have this path shared than os.tmpdir().
+  const tempDir = fs.mkdtempSync(path.join(root, '.cattr-base-'));
+  const buildId = path.basename(tempDir).slice('.cattr-base-'.length);
+  const cacheVolume = process.env.CATTR_BASE_CACHE_VOLUME || DEFAULT_CACHE_VOLUME;
+  const sdkImage = process.env.CATTR_SDK_IMAGE || DEFAULT_SDK_IMAGE;
+  const kinds = target === 'all' ? ['builder', 'runtime'] : [target];
+  console.log(`Source: ${root}\nSDK: ${sdkImage}\nTarget: ${target}\nMode: ${mode}`);
+
+  try {
+    // Use volume notation recognized by Podman on Windows, macOS and Linux.
+    // The source tree is read-only; the output directory must be writable
+    // because apko writes SBOM files relative to its working directory.
+    await runPodman(
+      [
+        'run',
+        '--rm',
+        '-i',
+        '--privileged',
+        '-v',
+        `${root}:/src:ro`,
+        '-v',
+        `${cacheVolume}:/cache`,
+        '-v',
+        `${tempDir}:/output`,
+        '-w',
+        '/src',
+        '--entrypoint',
+        '/bin/bash',
+        sdkImage,
+        '-s',
+        '--',
+        mode,
+        target,
+        buildId,
+      ],
+      sdkScript,
+    );
+
+    for (const kind of kinds) {
+      const intermediate = `${IMAGE}:local-${kind}-${buildId}`;
+      const final = `${IMAGE}:${kind}-latest`;
+      await runPodman(['load', '--input', path.join(tempDir, `${kind}.tar`)]);
+      const suffixed = `${intermediate}-amd64`;
+      const loaded = (await imageExists(suffixed)) ? suffixed : (await imageExists(intermediate)) ? intermediate : null;
+      if (loaded === null) {
+        throw new Error(`podman load succeeded but image ${intermediate} is missing`);
+      }
+      await runPodman(['tag', loaded, final]);
+      await runPodman(['rmi', loaded]);
+      console.log(`Loaded locally: ${final}`);
     }
-
-    // Create temporary archives in the project tree: Podman Machine on macOS
-    // and Windows is much more likely to have this path shared than os.tmpdir().
-    const tempDir = fs.mkdtempSync(path.join(root, '.cattr-base-'));
-    const buildId = path.basename(tempDir).slice('.cattr-base-'.length);
-    const cacheVolume = process.env.CATTR_BASE_CACHE_VOLUME || DEFAULT_CACHE_VOLUME;
-    const sdkImage = process.env.CATTR_SDK_IMAGE || DEFAULT_SDK_IMAGE;
-    const kinds = target === 'all' ? ['builder', 'runtime'] : [target];
-    console.log(`Source: ${root}\nSDK: ${sdkImage}\nTarget: ${target}\nMode: ${mode}`);
-
-    try {
-        // Use volume notation recognized by Podman on Windows, macOS and Linux.
-        // The source tree is read-only; the output directory must be writable
-        // because apko writes SBOM files relative to its working directory.
-        await runPodman(
-            [
-                'run',
-                '--rm',
-                '-i',
-                '--privileged',
-                '-v',
-                `${root}:/src:ro`,
-                '-v',
-                `${cacheVolume}:/cache`,
-                '-v',
-                `${tempDir}:/output`,
-                '-w',
-                '/src',
-                '--entrypoint',
-                '/bin/bash',
-                sdkImage,
-                '-s',
-                '--',
-                mode,
-                target,
-                buildId,
-            ],
-            sdkScript,
-        );
-
-        for (const kind of kinds) {
-            const intermediate = `${IMAGE}:local-${kind}-${buildId}`;
-            const final = `${IMAGE}:${kind}-latest`;
-            await runPodman(['load', '--input', path.join(tempDir, `${kind}.tar`)]);
-            const suffixed = `${intermediate}-amd64`;
-            const loaded = (await imageExists(suffixed))
-                ? suffixed
-                : (await imageExists(intermediate))
-                  ? intermediate
-                  : null;
-            if (loaded === null) {
-                throw new Error(`podman load succeeded but image ${intermediate} is missing`);
-            }
-            await runPodman(['tag', loaded, final]);
-            await runPodman(['rmi', loaded]);
-            console.log(`Loaded locally: ${final}`);
-        }
-        console.log('Done. Temporary archives removed; APK cache stored in Podman volume:', cacheVolume);
-    } finally {
-        fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 4, retryDelay: 200 });
-    }
+    console.log('Done. Temporary archives removed; APK cache stored in Podman volume:', cacheVolume);
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 4, retryDelay: 200 });
+  }
 }
 
 main().catch(err => {
-    console.error(`Error: ${err.message}`);
-    process.exitCode = 1;
+  console.error(`Error: ${err.message}`);
+  process.exitCode = 1;
 });

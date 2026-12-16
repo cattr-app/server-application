@@ -15,9 +15,6 @@
 *.tar
 *.gz
 *.tgz
-*.lock
-!composer.lock
-*-lock.json
 *.phar
 _ide_helper.php
 .phpstorm.meta.php
@@ -49,7 +46,8 @@ bootstrap/cache/*
 composer.phar
 
 /public/dist
-/resources/frontend/app/generated
+
+/resources/frontend/generated/
 
 /public/mix-manifest.json
 /public/mix-sri.json
@@ -61,3 +59,15 @@ composer.phar
 Dockerfile
 
 erd.svg
+
+**/*.local.toml
+**/*.local.lock
+.local/
+.cattr-base-*
+.agents
+
+/mise.helm.toml
+/mise.helm.lock
+
+/mise.lint.toml
+/mise.lint.lock

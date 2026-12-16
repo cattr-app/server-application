@@ -14,5 +14,5 @@ import axios from 'axios';
  * @returns {boolean}
  */
 export function isHandledRequestError(error) {
-    return axios.isCancel(error) || Boolean(error && error.response);
+  return axios.isCancel(error) || Boolean(error && error.response);
 }

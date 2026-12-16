@@ -2,7 +2,8 @@
 
 > GRID Pages Creation
 
-- - -
+---
+
 The pages let the user to interact with entities received from backend. The page's data can be formed based on any container implementing /list method's data.
 
 GRID page is a separate configuration object and isn't connected to context.
@@ -12,13 +13,13 @@ The data for GRID comes from the `getAll`'s service-class method (See [Service c
 
 The page you get is the Vue Router's config object, this page's containments config is stored in the config object's meta property. See more on Vue Router config in [Routing](routing.md) section.
 
-- - -
+---
 
 # GRID creation. createGrid method.
 
 GRID page is described by a separate entity, in comparison with all the other elements that interact with context, is Vue Router configuration.
 
-To get the GRID's description interface, call the __context__'s `createGrid` method.
+To get the GRID's description interface, call the **context**'s `createGrid` method.
 
 ```javascript
 /**
@@ -36,13 +37,13 @@ createGrid(label, id, serviceClass, gridData = undefined, gridRouterPath = '') {
 }
 ```
 
-1. __label__ - GRID page's shown name. Keep in mind that Vue will authomatically try to translate this field's name if there's an according translation for it. More details available in Localization section.
-2. __id__ - is the page's ID
-3. __serviceClass__ - [service class](../service-class.md), that works with getting, mapping and saving the data
-4. __gridData__ - adds ability to control the Query Builder on backend, and also to extend the Grid class' functionality and fill in the necessary properties. It always has to be object. Not required param. The object's available properties are:
-    * __with__ - array, describes connected eloquent-relations to the required entity's model (relation names)
-    * __withCount__ - array, describes the amount of entities connected to the required model with the relation names sent to this param.
-5. __gridRouterPath__ - router's default prefix for this page.
+1. **label** - GRID page's shown name. Keep in mind that Vue will authomatically try to translate this field's name if there's an according translation for it. More details available in Localization section.
+2. **id** - is the page's ID
+3. **serviceClass** - [service class](../service-class.md), that works with getting, mapping and saving the data
+4. **gridData** - adds ability to control the Query Builder on backend, and also to extend the Grid class' functionality and fill in the necessary properties. It always has to be object. Not required param. The object's available properties are:
+   - **with** - array, describes connected eloquent-relations to the required entity's model (relation names)
+   - **withCount** - array, describes the amount of entities connected to the required model with the relation names sent to this param.
+5. **gridRouterPath** - router's default prefix for this page.
 
 `createGrid` returns Grid class' instance.
 
@@ -51,16 +52,15 @@ After you set up the GRID, its config has to be sent to the router. To do this, 
 ```javascript
 // Example of Grid Object creation
 const grid = context.createGrid('tasks.grid-title', 'tasks', TasksService, {
-    with: 'priority, project, user',
-    filters: {
-        filterName: 'filter.task',
-        referenceKey: 'task_name'
-    }   
-  }
-);
+  with: 'priority, project, user',
+  filters: {
+    filterName: 'filter.task',
+    referenceKey: 'task_name',
+  },
+});
 ```
 
-To load the page info to the module, send the object from the `getRouterConfig` to the __context__'s `addRoutes` method (more info can be found here [Routing](routing.md)).
+To load the page info to the module, send the object from the `getRouterConfig` to the **context**'s `addRoutes` method (more info can be found here [Routing](routing.md)).
 
 context.addRoutes (grid.getRouterConfig ());
 
@@ -73,7 +73,7 @@ The main page interraction method is `addColumn`.
 
 ```javascript
 /**
- * 
+ *
  * @returns {Grid}
  */
 addColumn() {
@@ -83,15 +83,15 @@ addColumn() {
 }
 ```
 
-The `addColumn`'s argument is __array__ containing objects -- entities that describe columns displayed on the page. To describe the object's fields, you can use the following properties (* are required params):
+The `addColumn`'s argument is **array** containing objects -- entities that describe columns displayed on the page. To describe the object's fields, you can use the following properties (* are required params):
 
-1. __key__* - field's key, has to match the key from the data received. Module uses it to determine which data should be matching to which field.
-2. __title__ - displayed field's name. Keep in mind that Keep in mind that Vue will authomatically try to translate this field's name if there's an according translation for it. More details available in Localization section.
-3. __render__ -a parameter describing a custom column (see more details in the [Custom Fields](../../../ru/frontend/context/crud.md)) section). It is a function that takes two parameters: the $createElement  instance and an object containing input control parameters.
-   __render__ takes two arguments: h: The $createElement instance , object: Includes the following properties:
-    * __column__ - data of the current column.
-    * __index__ - current index.
-    * __item__ - data of the current cell.
+1. **key*** - field's key, has to match the key from the data received. Module uses it to determine which data should be matching to which field.
+2. **title** - displayed field's name. Keep in mind that Keep in mind that Vue will authomatically try to translate this field's name if there's an according translation for it. More details available in Localization section.
+3. **render** -a parameter describing a custom column (see more details in the [Custom Fields](../../../ru/frontend/context/crud.md)) section). It is a function that takes two parameters: the $createElement instance and an object containing input control parameters.
+   **render** takes two arguments: h: The $createElement instance , object: Includes the following properties:
+   - **column** - data of the current column.
+   - **index** - current index.
+   - **item** - data of the current cell.
 
 `addColumn` config example:
 
@@ -166,17 +166,17 @@ The page's final fields configuration is stored in `meta` router configuration o
 
 ```javascript
 grid.addFilter([
-    {
-        filterName: 'filter.task',
-        referenceKey: 'task_name'
-    }
+  {
+    filterName: 'filter.task',
+    referenceKey: 'task_name',
+  },
 ]);
 ```
 
 The filter object uses 2 properties:
 
-1. __filterName__ - filter's name, that will be displayed near the according input
-2. __referenceKey__ - model's key you'll need to use for the search in Laravel.
+1. **filterName** - filter's name, that will be displayed near the according input
+2. **referenceKey** - model's key you'll need to use for the search in Laravel.
 
 > **Warning:** Keep in mind that the model which is also the key in the database will be used for filtering. During filtration there'll be an SQL-query created, which will look like this:
 
@@ -190,7 +190,7 @@ select * from table where referenceKey like "%frontend_input_data%";
 
 ```javascript
 /**
- * 
+ *
  * @returns {Grid}
  */
 addPageControls() {
@@ -208,34 +208,34 @@ addPageControls() {
 
 The `addPageControls` method's `config` param should receive the array of objects, which describe the particular page's frontend controller. The description object contains these properties:
 
-1. __label__ - displayed controller's name. Keep in mind that Vue will authomatically try to translate this field's name if there's an according translation for it. More details available in Localization section.
-2. __type__ - button's frontend type. More information about it is available on the UI-kit Cattr uses' documentation page. Available values for this field are (see bellow on how does it look like visually):
-    * primary
-    * success
-    * error
-    * warning
-    * info
-      <img src="/assets/images/buttons.png">
+1. **label** - displayed controller's name. Keep in mind that Vue will authomatically try to translate this field's name if there's an according translation for it. More details available in Localization section.
+2. **type** - button's frontend type. More information about it is available on the UI-kit Cattr uses' documentation page. Available values for this field are (see bellow on how does it look like visually):
+   - primary
+   - success
+   - error
+   - warning
+   - info
+     <img src="/assets/images/buttons.png">
 
-3. __icon__ - icon displayed before the label field's value. You can learn more about available icons [here](https://at-ui.github.io/at-ui/#/en/docs/icon)
-4. __onClick__ - property that describes the callback-function that handles the button click event. The first function's argument is the current __GridView.vue__ (_this_, with the available Vue Router Vuex inside it)'s context, the second one is the current entity (record)'s fields' values.
-5. __renderCondition__ - _callback-function_, that should return __boolean__ value. If it's false, then frontend-controller (button) won't be displayed to user. This property's used to determine the possibility of displaying the controller to the user. This function's only argument is the current __GridView.vue__ (_this_, with the available Vue Router Vuex inside it)'s context. _Non-required param_, its default value is __true__.
+3. **icon** - icon displayed before the label field's value. You can learn more about available icons [here](https://at-ui.github.io/at-ui/#/en/docs/icon)
+4. **onClick** - property that describes the callback-function that handles the button click event. The first function's argument is the current **GridView.vue** (_this_, with the available Vue Router Vuex inside it)'s context, the second one is the current entity (record)'s fields' values.
+5. **renderCondition** - _callback-function_, that should return **boolean** value. If it's false, then frontend-controller (button) won't be displayed to user. This property's used to determine the possibility of displaying the controller to the user. This function's only argument is the current **GridView.vue** (_this_, with the available Vue Router Vuex inside it)'s context. _Non-required param_, its default value is **true**.
 
 `addPageControls` usage example
 
 ```javascript
 grid.addPageControls([
-    {
-        label: 'control.create',
-        type: 'primary',
-        icon: 'icon-edit',
-        onClick: ({ $router }) => {
-            $router.push({ name: crudNewRoute });
-        },
-        renderCondition: ({ $store }) => {
-            return havePermission($store.getters['user/allowedRules'], 'tasks/create');
-        }
-    }
+  {
+    label: 'control.create',
+    type: 'primary',
+    icon: 'icon-edit',
+    onClick: ({ $router }) => {
+      $router.push({ name: crudNewRoute });
+    },
+    renderCondition: ({ $store }) => {
+      return havePermission($store.getters['user/allowedRules'], 'tasks/create');
+    },
+  },
 ]);
 ```
 
@@ -258,9 +258,9 @@ addToMetaProperties(property, data, routerConfig) {
 
 The available method's params (all of those are required):
 
-1. __property__ - object property's name. If you need to change or add the nested property, you'll need to separate them with a comma. Thus, to change the `attribute` property's value, which is subsidary for `parentAttribute` property, you'll need to pass the __"parentAttribute.attribute"__ line as this param's value.
-2. __data__ - the containment you need to add to the property's containments
-3. __routerConfig__ - the page's current routerConfig. Can be gotten from the page's instance with using the `getRouterConfig` method.
+1. **property** - object property's name. If you need to change or add the nested property, you'll need to separate them with a comma. Thus, to change the `attribute` property's value, which is subsidary for `parentAttribute` property, you'll need to pass the **"parentAttribute.attribute"** line as this param's value.
+2. **data** - the containment you need to add to the property's containments
+3. **routerConfig** - the page's current routerConfig. Can be gotten from the page's instance with using the `getRouterConfig` method.
 
 ## Page routes guard
 
@@ -269,81 +269,73 @@ To limit some users' groups access to the created pages, you can use [Routes gua
 To protect the created pages with using the `addToMetaProperties` method, you'll need to add the value to the `permissions` meta-params. The value should be the rule's name the user should have access to. If thew user doesn't have the rule necessary, the page access will be denied.
 
 More info on that is available in the backend documentation.
-- - -
+
+---
 
 `addAction`
 GRID is the functional page for working with the data. From this page you can gain access to viewing, editing, creating or removing data. To do that, use the `addAction` method that adds the buttons to the Actions column.
 
 ```javascript
 grid.addAction([
-    {
-        title: 'control.view',
-        icon: 'icon-eye',
-        onClick: (router, { item }) => {
-            router.push({ 
-                name: crudViewRoute,
-                params: { id: item.id } 
-            });
-        },
-        renderCondition({ $store }) {
-            return havePermission(
-                $store.getters['user/allowedRules'], 
-                'tasks/show'
-            );
-        }
+  {
+    title: 'control.view',
+    icon: 'icon-eye',
+    onClick: (router, { item }) => {
+      router.push({
+        name: crudViewRoute,
+        params: { id: item.id },
+      });
     },
-    {
-        title: 'control.edit',
-        icon: 'icon-edit',
-        onClick: (router, params) => {
-            router.push({ 
-                name: crudEditRoute, 
-                params: { id: params.item.id } 
-            });
-        },
-        renderCondition: ({ $store }) => {
-            return havePermission(
-                $store.getters['user/allowedRules'], 
-                'tasks/edit'
-            );
-        }
+    renderCondition({ $store }) {
+      return havePermission($store.getters['user/allowedRules'], 'tasks/show');
     },
-    {
-        title: 'control.delete',
-        actionType: 'error',
-        icon: 'icon-trash-2',
-        onClick: async (router, params, context) => {
-            const taskService = new TasksService();
-            await taskService.deleteItem(params.item.id);
-            context.tableData = context.tableData.filter(item => item.id !== params.item.id);
-            context.$Notify({
-                type: 'success',
-                title: 'Success',
-                message: 'Task deleted successfully'
-            });
-        },
-        renderCondition: ({ $store }) => {
-            return havePermission(
-                $store.getters['user/allowedRules'], 
-                'tasks/remove'
-            );
-        }
-    }
+  },
+  {
+    title: 'control.edit',
+    icon: 'icon-edit',
+    onClick: (router, params) => {
+      router.push({
+        name: crudEditRoute,
+        params: { id: params.item.id },
+      });
+    },
+    renderCondition: ({ $store }) => {
+      return havePermission($store.getters['user/allowedRules'], 'tasks/edit');
+    },
+  },
+  {
+    title: 'control.delete',
+    actionType: 'error',
+    icon: 'icon-trash-2',
+    onClick: async (router, params, context) => {
+      const taskService = new TasksService();
+      await taskService.deleteItem(params.item.id);
+      context.tableData = context.tableData.filter(item => item.id !== params.item.id);
+      context.$Notify({
+        type: 'success',
+        title: 'Success',
+        message: 'Task deleted successfully',
+      });
+    },
+    renderCondition: ({ $store }) => {
+      return havePermission($store.getters['user/allowedRules'], 'tasks/remove');
+    },
+  },
 ]);
 ```
 
 addAction method receives the array of objects with the following properties:
 
-1. __title__ - displayed controller's name. Keep in mind that Vue will authomatically try to translate this field's name if there's an according translation for it. More details available in Localization section.
-2. __actionType__ - button's frontend type. More information about it is available on the UI-kit Cattr uses' documentation page. Available values for this field are (see bellow on how does it look like visually):
-    * primary
-    * success
-    * error
-    * warning
-    * info
-3. __icon__ - icon displayed before the label field's value. You can learn more about available icons [here](https://at-ui.github.io/at-ui/#/en/docs/icon)
-4. __onClick__ - property that describes the callback-function that handles the button click event. The first function's argument is the current __GridView.vue__ (_this_, with the available Vue Router Vuex inside it)'s context, the second one is the current entity (record)'s fields' values.
-5. __renderCondition__ - _callback-function_, that should return __boolean__ value. If it's false, then frontend-controller (button) won't be displayed to user. This property's used to determine the possibility of displaying the controller to the user. This function's only argument is the current __GridView.vue__ (_this_, with the available Vue Router Vuex inside it)'s context. _Non-required param_, its default value is __true__.
+1. **title** - displayed controller's name. Keep in mind that Vue will authomatically try to translate this field's name if there's an according translation for it. More details available in Localization section.
+2. **actionType** - button's frontend type. More information about it is available on the UI-kit Cattr uses' documentation page. Available values for this field are (see bellow on how does it look like visually):
+   - primary
+   - success
+   - error
+   - warning
+   - info
+3. **icon** - icon displayed before the label field's value. You can learn more about available icons [here](https://at-ui.github.io/at-ui/#/en/docs/icon)
+4. **onClick** - property that describes the callback-function that handles the button click event. The first function's argument is the current **GridView.vue** (_this_, with the available Vue Router Vuex inside it)'s context, the second one is the current entity (record)'s fields' values.
+5. **renderCondition** - _callback-function_, that should return **boolean** value. If it's false, then frontend-controller (button) won't be displayed to user. This property's used to determine the possibility of displaying the controller to the user. This function's only argument is the current **GridView.vue** (_this_, with the available Vue Router Vuex inside it)'s context. _Non-required param_, its default value is **true**.
 
 ## getRouterConfig. Getting the Vue Router's config and adding the configuration to the context
 
@@ -360,7 +352,8 @@ context.addRoute(gridRouterConfig); // Add the routes' config to the module
 ```
 
 > **Note:** Once you add the routers configuration to the context, the created page will be able via URI like `myapp.com/Module_Router_Prefix/Grid_Router_Prefix`
-<br>
+>
+> <br>
 
 Module_Router_Prefix - router's default prefix, taken from the `ModuleConfig`<br>
 

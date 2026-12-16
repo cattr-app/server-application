@@ -1,6 +1,6 @@
 {
   "navigation": {
-    "about":  "About",
+    "about": "About",
     "settings": "Settings",
     "client-login": "Desktop app login",
     "company_settings": "Company Settings",
@@ -68,8 +68,8 @@
         "process": "Wait process",
         "host": "Host",
         "database": "Database name",
-        "username":"User name",
-        "password":"Password",
+        "username": "User name",
+        "password": "Password",
         "status": "Database status",
         "docker_title": "Cattr is running inside the official Docker container",
         "docker_subtitle": "You do not need to adjust database connection settings"
@@ -233,7 +233,7 @@
     "email": "E-mail",
     "user": "User",
     "users": "Users",
-    "active":  "Active",
+    "active": "Active",
     "change_password": "Change password",
     "screenshot": "Screenshot",
     "screenshots": "Screenshots",

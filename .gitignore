@@ -15,9 +15,6 @@
 *.tar
 *.gz
 *.tgz
-*.lock
-!composer.lock
-*-lock.json
 *.phar
 _ide_helper.php
 .phpstorm.meta.php
@@ -75,3 +72,6 @@ erd.svg
 /test-results/
 /playwright-report/
 /tests/e2e/.auth/
+
+/mise.local.toml
+/mise.local.lock

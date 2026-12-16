@@ -25,12 +25,12 @@ and in JavaScript (`resources/frontend/core/utils/moduleFlagName.js`); both are 
 Digits do not start a new word (`Module2` -> `MODULE2`), and runs of capitals stay together
 (`HTTPServer` -> `HTTPSERVER`).
 
-| Identifier | Flag |
-|---|---|
-| `CattrRedmineIntegration` (backend `module.json` name) | `MODULE_BACKEND_CATTR_REDMINE_INTEGRATION_ENABLED` |
+| Identifier                                              | Flag                                                      |
+| ------------------------------------------------------- | --------------------------------------------------------- |
+| `CattrRedmineIntegration` (backend `module.json` name)  | `MODULE_BACKEND_CATTR_REDMINE_INTEGRATION_ENABLED`        |
 | `AmazingCat_RedmineIntegration` (frontend `moduleName`) | `MODULE_FRONTEND_AMAZING_CAT_REDMINE_INTEGRATION_ENABLED` |
-| `CattrDemo` | `MODULE_BACKEND_CATTR_DEMO_ENABLED` |
-| `AmazingCat_DemoModule` | `MODULE_FRONTEND_AMAZING_CAT_DEMO_MODULE_ENABLED` |
+| `CattrDemo`                                             | `MODULE_BACKEND_CATTR_DEMO_ENABLED`                       |
+| `AmazingCat_DemoModule`                                 | `MODULE_FRONTEND_AMAZING_CAT_DEMO_MODULE_ENABLED`         |
 
 ## Frontend package modules
 

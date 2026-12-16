@@ -1,21 +1,21 @@
 export default class TaskPolicy {
-    static create(user) {
-        return user.can_create_task;
+  static create(user) {
+    return user.can_create_task;
+  }
+
+  static update(user, model) {
+    if (!model) {
+      return false;
     }
 
-    static update(user, model) {
-        if (!model) {
-            return false;
-        }
+    return model.can.update;
+  }
 
-        return model.can.update;
+  static delete(user, model) {
+    if (!model) {
+      return false;
     }
 
-    static delete(user, model) {
-        if (!model) {
-            return false;
-        }
-
-        return model.can.destroy;
-    }
+    return model.can.destroy;
+  }
 }

@@ -1,7 +1,9 @@
 # Навигационная панель
 
 > Добавление ссылок в навигационную панель
+
 ---
+
 Чтобы пользователям было удобнее использовать навигацию, интерфейс управления ядром Cattr предоставляет разработчику возможность добавлять ссылки на определенные страницы в навигационную панель.
 
 ---
@@ -18,10 +20,10 @@ addNavbarEntry(...args) {
     Array.from(args).forEach(p => {
         this.navEntries.push(
             new NavbarEntry(
-                p.label, 
+                p.label,
                 p.to,
                 p.hasOwnProperty('displayCondition')
-                    ? p.displayCondition 
+                    ? p.displayCondition
                     : () => true
             )
         );
@@ -31,11 +33,11 @@ addNavbarEntry(...args) {
 
 В качестве аргументов необходимо передать объект (ы) со следующим содержимым:
 
-1. __label__ - отображаемое имя ссылки. _Обратите внимание, что Vue автоматически попытается перевести значение данного поля, если этого значения будет найден соответсвующий перевод. Подобрнее см. в разделе [Локализация](localization.md)._
-2. __to__ - ___объект___ router-link, по которому Vue Router определяет, на какой компонент будет вести данная ссылка. Подробнее о router-link [смотрите на сайте офф. документации Vue Router](https://router.vuejs.org/api/#router-link-props)
-3. __displayCondition__ - callback-функция, которая должна возвращать boolean-значение. Данная функция получает в качестве единственного аргумента экземляр Vuex Storage. Данная функция служит для проверки возможности отображения ссылки для конечного пользователя. Если функция возвращает false, ссылка отображена не будет.
+1. **label** - отображаемое имя ссылки. _Обратите внимание, что Vue автоматически попытается перевести значение данного поля, если этого значения будет найден соответсвующий перевод. Подобрнее см. в разделе [Локализация](localization.md)._
+2. **to** - _**объект**_ router-link, по которому Vue Router определяет, на какой компонент будет вести данная ссылка. Подробнее о router-link [смотрите на сайте офф. документации Vue Router](https://router.vuejs.org/api/#router-link-props)
+3. **displayCondition** - callback-функция, которая должна возвращать boolean-значение. Данная функция получает в качестве единственного аргумента экземляр Vuex Storage. Данная функция служит для проверки возможности отображения ссылки для конечного пользователя. Если функция возвращает false, ссылка отображена не будет.
 
-> **Примечание:** Обратите внимание, что метод `addNavbarEntry` принимает __не__ массив объектов. Все конфигурации ссылок в данный метод передаются отдельными параметрами.
+> **Примечание:** Обратите внимание, что метод `addNavbarEntry` принимает **не** массив объектов. Все конфигурации ссылок в данный метод передаются отдельными параметрами.
 
 ## Создание выпадающего меню с группой ссылкой
 
@@ -52,11 +54,11 @@ addNavbarEntryDropDown(...args) {
         }
         this.navEntriesDropdown[p.section].push(
             new NavbarEntry(
-                p.label, 
+                p.label,
                 p.to,
-                p.hasOwnProperty('displayCondition') 
-                    ? p.displayCondition 
-                    : () => true, 
+                p.hasOwnProperty('displayCondition')
+                    ? p.displayCondition
+                    : () => true,
                 p.section
             )
         );
@@ -66,7 +68,7 @@ addNavbarEntryDropDown(...args) {
 
 В качестве аргументов, данный метод принимает такой же объект, как и в случае с методом `addNavbarEntry`, однако добавляется один параметр
 
-* __section__ - строка, являющаяся идентификатором выпадающего меню. По данной строке рендер-модель определяет, в какую группу объединять ссылки
+- **section** - строка, являющаяся идентификатором выпадающего меню. По данной строке рендер-модель определяет, в какую группу объединять ссылки
 
 ## Добавление ссылки в выпадающее меню юзера
 
@@ -80,10 +82,10 @@ addUserMenuEntry(...args) {
     Array.from(args).forEach(a => {
         this.navEntriesMenuDropdown.push(
             new NavbarEntry(
-                a.label, 
-                a.to, 
-                a.hasOwnProperty('displayCondition') 
-                    ? a.displayCondition 
+                a.label,
+                a.to,
+                a.hasOwnProperty('displayCondition')
+                    ? a.displayCondition
                     : () => true
             ),
         );
@@ -91,37 +93,36 @@ addUserMenuEntry(...args) {
 }
 ```
 
-В качестве аргументов, данный метод принимает такой же объект, как и в случае с методом `addNavbarEntry`, однако нужно добавить в объект __to__ свойство __icon__. Доступные иконки можно найти тут [Icons](https://at-ui.github.io/at-ui/#/en/docs/icon)
+В качестве аргументов, данный метод принимает такой же объект, как и в случае с методом `addNavbarEntry`, однако нужно добавить в объект **to** свойство **icon**. Доступные иконки можно найти тут [Icons](https://at-ui.github.io/at-ui/#/en/docs/icon)
 
 ## Пример
 
 ```javascript
 context.addNavbarEntryDropDown({
-    label: 'navigation.time-use-report',
-    section: 'navigation.dropdown.reports',
-    to: {
-        name: 'report.time-use'
-    },
+  label: 'navigation.time-use-report',
+  section: 'navigation.dropdown.reports',
+  to: {
+    name: 'report.time-use',
+  },
 });
 
 context.addNavbarEntryDropDown({
-    label: 'navigation.project-report',
-    section: 'navigation.dropdown.reports',
-    to: {
-        name: 'report.projects'
-    },
+  label: 'navigation.project-report',
+  section: 'navigation.dropdown.reports',
+  to: {
+    name: 'report.projects',
+  },
 });
 
 context.addUserMenuEntry({
-    label: 'navigation.company_settings',
-    to: {
-        name: 'Settings.company.general',
-        icon: 'icon-settings',
-    },
+  label: 'navigation.company_settings',
+  to: {
+    name: 'Settings.company.general',
+    icon: 'icon-settings',
+  },
 });
 ```
 
 > **Примечание:** В данном примере в группу `navigation.dropdown.reports` будут добавлены две ссылки:
-<br>1. navigation.time-use-report
-<br>2. navigation.project-report
-
+> <br>1. navigation.time-use-report
+> <br>2. navigation.project-report

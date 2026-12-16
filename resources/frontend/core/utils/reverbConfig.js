@@ -10,16 +10,16 @@
  * @returns {{wsHost: string, wsPath: string, wsPort: number|string, wssPort: number|string, forceTLS: boolean}}
  */
 export function reverbConfig(location, overrides = {}) {
-    const forceTLS = location.protocol === 'https:';
-    const port = overrides.port || location.port || (forceTLS ? 443 : 80);
+  const forceTLS = location.protocol === 'https:';
+  const port = overrides.port || location.port || (forceTLS ? 443 : 80);
 
-    return {
-        wsHost: overrides.host ?? location.hostname,
-        wsPath: overrides.path ?? '',
-        wsPort: port,
-        wssPort: port,
-        forceTLS,
-    };
+  return {
+    wsHost: overrides.host ?? location.hostname,
+    wsPath: overrides.path ?? '',
+    wsPort: port,
+    wssPort: port,
+    forceTLS,
+  };
 }
 
 export default reverbConfig;

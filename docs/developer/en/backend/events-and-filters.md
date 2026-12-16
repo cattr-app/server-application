@@ -105,4 +105,3 @@ public function authorize(): bool
     return Filter::process(Filter::getAuthFilterName(), $this->_authorize());
 }
 ```
-

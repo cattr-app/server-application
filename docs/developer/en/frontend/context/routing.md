@@ -1,6 +1,6 @@
 # Routing
 
-- - -
+---
 
 To work with routing we use the official library Vue Router. More info on it can be found here: <https://router.vuejs.org>.
 
@@ -11,9 +11,9 @@ Any properties that are described in the Vue Router's documentation available.
 
 ```javascript
 context.addRoute({
-    path: '/users',
-    name: 'users',
-    component: () => import('./views/Users.vue')
+  path: '/users',
+  name: 'users',
+  component: () => import('./views/Users.vue'),
 });
 ```
 

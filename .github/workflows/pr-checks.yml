@@ -1,6 +1,6 @@
 name: PR checks
 
-# Required PR checks (Dependency Review, actionlint, Hadolint, Trivy config,
+# Required PR checks (Dependency Review, jactionlint, Hadolint, Trivy config,
 # Helm chart, zizmor). No workflow-level `paths` filters on purpose: required
 # checks must report on every pull request.
 
@@ -29,7 +29,7 @@ jobs:
       contents: read
     steps:
       - name: Review dependency changes
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec  # v5.0.1
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
           fail-on-scopes: runtime, development, unknown
@@ -38,22 +38,28 @@ jobs:
           comment-summary-in-pr: never
 
   actionlint:
+    # Keep the existing required status check name during the migration.
     name: actionlint
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # Lints every file under .github/workflows (actionlint's default when
-      # run from the repository root); the image bundles shellcheck.
-      - name: Lint workflows
-        uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667  # 1.7.12
+      - name: Set up mise tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          args: -color
+          version: 2026.12.8
+          mise_env: lint
+          install_args: --locked
+
+      # The correctness profile keeps syntax and script checks; zizmor
+      # separately enforces the repository's security policy.
+      - name: Lint workflows with jactionlint
+        run: jactionlint --format github --shellcheck shellcheck
 
   hadolint:
     name: Hadolint
@@ -62,15 +68,19 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # Picks up .hadolint.yaml from the repository root.
-      - name: Lint Dockerfile
-        uses: docker://hadolint/hadolint@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d  # v2.15.1
+      - name: Set up mise tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          args: hadolint Dockerfile
+          version: 2026.12.8
+          mise_env: lint
+          install_args: --locked
+
+      - name: Lint Dockerfile
+        run: hadolint Dockerfile
 
   trivy-config:
     name: Trivy config
@@ -79,7 +89,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -98,7 +108,7 @@ jobs:
       # chart covered (APP_KEY must decode to 32 bytes); mysql.enabled=true
       # also renders the built-in MySQL templates.
       - name: Scan configuration
-        uses: docker://aquasec/trivy@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c  # 0.76.1
+        uses: docker://aquasec/trivy@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c # 0.76.1
         with:
           args: >-
             fs
@@ -117,19 +127,19 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # helm lint --strict, helm template for every .helm/ci/*-values.yaml
-      # (rendered twice, must be identical), kubeconform -strict for
-      # Kubernetes 1.29 and 1.34, and renders that must fail. alpine/k8s
-      # bundles helm 4 and kubeconform; pinned by digest.
-      - name: Lint, render and validate
-        uses: docker://alpine/k8s@sha256:d50424976a0a888d2531f13035dce45c004ec2b6f877f233005ba35c0d61be5d  # 1.34.12
+      - name: Set up mise tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          entrypoint: sh
-          args: .helm/ci/check.sh
+          version: 2026.12.8
+          mise_env: helm
+          install_args: --locked
+
+      - name: Lint, render and validate
+        run: sh .helm/ci/check.sh
 
   helm-release-tags:
     name: Helm release metadata
@@ -138,7 +148,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Validate Helm tags and chart metadata
@@ -150,12 +160,17 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-    env:
-      ZIZMOR_IMAGE: ghcr.io/zizmorcore/zizmor@sha256:42d409dbb851d4c5d35a058cf042b828bea1e3f2884378c526eb0974780e18d9  # 1.31.1
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Set up mise tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.8
+          mise_env: lint
+          install_args: --locked
 
       # Blocking. The first run writes the full report to the job summary
       # and never fails (--no-exit-codes), so the summary is there even when
@@ -174,14 +189,12 @@ jobs:
             echo '## zizmor findings'
             echo
             echo '```'
-            docker run --rm -e GH_TOKEN -v "${GITHUB_WORKSPACE}:/repo:ro" -w /repo \
-              "${ZIZMOR_IMAGE}" --format plain --color never --render-links never \
+            zizmor --format plain --color never --render-links never \
               --show-audit-urls always --no-exit-codes .
             echo '```'
           } >> "${GITHUB_STEP_SUMMARY}"
 
-          docker run --rm -e GH_TOKEN -v "${GITHUB_WORKSPACE}:/repo:ro" -w /repo \
-            "${ZIZMOR_IMAGE}" --format github .
+          zizmor --format github .
 
       # zizmor's unpinned-images only reports untagged / `latest` images at
       # the default persona (a tag without a digest is a pedantic finding),
@@ -226,24 +239,29 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      security-events: write  # Upload SARIF to GitHub code scanning.
-    env:
-      ZIZMOR_IMAGE: ghcr.io/zizmorcore/zizmor@sha256:42d409dbb851d4c5d35a058cf042b828bea1e3f2884378c526eb0974780e18d9  # 1.31.1
+      security-events: write # Upload SARIF to GitHub code scanning.
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Set up mise tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.8
+          mise_env: lint
+          install_args: --locked
+          cache: false # This job has security-events: write.
 
       - name: Audit workflows
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          docker run --rm -e GH_TOKEN -v "${GITHUB_WORKSPACE}:/repo:ro" -w /repo \
-            "${ZIZMOR_IMAGE}" --format sarif --no-exit-codes . > "${RUNNER_TEMP}/zizmor.sarif"
+          zizmor --format sarif --no-exit-codes . > "${RUNNER_TEMP}/zizmor.sarif"
 
       - name: Upload SARIF
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea  # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: ${{ runner.temp }}/zizmor.sarif
           category: zizmor

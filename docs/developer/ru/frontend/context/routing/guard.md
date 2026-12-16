@@ -11,19 +11,19 @@
 
 ```javascript
 context.addRoute({
-  path: "/users",
-  name: "users",
+  path: '/users',
+  name: 'users',
   meta: {
     auth: false,
   },
-  component: () => import("./views/Users.vue"),
+  component: () => import('./views/Users.vue'),
 });
 ```
 
 ## Права
 
 Для того, чтобы ограничить пользователям доступ к компоненту, необходимо определить метод renderCondition из которого вернуть булевое значение.
-Можно проверить права доступа пользователя с помощью __$can__.
+Можно проверить права доступа пользователя с помощью **$can**.
 
 ```javascript
 renderCondition({ $can }, item) {

@@ -17,6 +17,7 @@ jobs:
   # .github/scripts/coverage.py.
   #
   # Pull requests: PHPUnit (required) runs independently. In parallel,
+  # the advisory coverage job uses a separate PHP with PCOV.
   # "Coverage baseline lookup" looks for the coverage-main artifact recorded
   # for exactly the PR base commit; if there is none (expired, or main's run
   # failed), "Coverage baseline" computes it from the base commit. "Coverage
@@ -25,13 +26,9 @@ jobs:
     name: PHPUnit
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    outputs:
-      lines_valid: ${{ steps.coverage.outputs.lines_valid }}
-      lines_covered: ${{ steps.coverage.outputs.lines_covered }}
-
     services:
       mysql:
-        image: mysql:8.4@sha256:76f0358884cb92d9a086d24e5671c38048d3fef40f2588703d73eb55392d6b69  # 8.4
+        image: mysql:8.4@sha256:76f0358884cb92d9a086d24e5671c38048d3fef40f2588703d73eb55392d6b69 # 8.4
         env:
           MYSQL_ROOT_PASSWORD: password
           MYSQL_DATABASE: cattr
@@ -52,20 +49,15 @@ jobs:
       DB_PASSWORD: password
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # On pull_request the checked-out commit is the test merge commit;
-          # its first parent is the base branch, which diff-cover compares against.
-          fetch-depth: 2
 
-      - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962  # 2.40.0
+      - name: Set up mise tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          php-version: '8.3'
-          extensions: ctype, curl, dom, fileinfo, gd, iconv, intl, json, mbstring, openssl, pdo_mysql, simplexml, tokenizer, xml, zip
-          coverage: pcov
-          tools: composer:v2
+          version: 2026.12.8
+          install_args: --locked
 
       - name: Validate composer.json and composer.lock
         run: composer validate --strict
@@ -75,7 +67,79 @@ jobs:
         run: echo "path=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Composer downloads
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ steps.composer-cache.outputs.path }}
+          key: composer-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Prepare application
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          php artisan migrate --force --no-interaction
+          php artisan db:seed --class=InitialSeeder --force --no-interaction
+
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit --no-progress --no-coverage
+
+  coverage:
+    name: PHPUnit coverage (advisory)
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      lines_valid: ${{ steps.coverage.outputs.lines_valid }}
+      lines_covered: ${{ steps.coverage.outputs.lines_covered }}
+
+    services:
+      mysql:
+        image: mysql:8.4@sha256:76f0358884cb92d9a086d24e5671c38048d3fef40f2588703d73eb55392d6b69 # 8.4
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: cattr
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -ppassword"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: cattr
+      DB_USERNAME: root
+      DB_PASSWORD: password
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # On pull_request the checked-out commit is the test merge commit;
+          # its first parent is the base branch, which diff-cover compares against.
+          fetch-depth: 2
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: ctype, curl, dom, fileinfo, gd, iconv, intl, json, mbstring, openssl, pdo_mysql, simplexml, tokenizer, xml, zip
+          coverage: pcov
+          tools: composer:v2
+
+      - name: Get Composer download cache path
+        id: composer-cache
+        run: echo "path=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ steps.composer-cache.outputs.path }}
           key: composer-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('composer.lock') }}
@@ -112,10 +176,9 @@ jobs:
             python3 .github/scripts/coverage.py summarize coverage/cobertura.xml
           fi
 
-      # Patch coverage of the lines changed by the PR. Advisory: to make it
-      # blocking later, add `--fail-under=<percent>` to the diff-cover call.
+      # Patch coverage of the lines changed by the PR (advisory).
       - name: Patch coverage (diff-cover)
-        # Advisory: a diff-cover or PyPI failure must not fail the required job.
+        # Advisory: a diff-cover or PyPI failure must not fail the workflow.
         continue-on-error: true
         if: ${{ github.event_name == 'pull_request' && !cancelled() && hashFiles('coverage/cobertura.xml') != '' }}
         run: |
@@ -132,7 +195,7 @@ jobs:
 
       - name: Upload coverage report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-report
           path: |
@@ -145,8 +208,8 @@ jobs:
       # Baseline for PR coverage deltas, found by the lookup job below.
       # Only uploaded when the tests passed.
       - name: Upload main coverage baseline
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-main
           path: coverage/coverage-main.json
@@ -160,14 +223,14 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      actions: read  # list and download coverage-main artifacts of main runs
+      actions: read # list and download coverage-main artifacts of main runs
     outputs:
       found: ${{ steps.read.outputs.found }}
       lines_valid: ${{ steps.read.outputs.lines_valid }}
       lines_covered: ${{ steps.read.outputs.lines_covered }}
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: .github/scripts
@@ -234,7 +297,7 @@ jobs:
 
     services:
       mysql:
-        image: mysql:8.4@sha256:76f0358884cb92d9a086d24e5671c38048d3fef40f2588703d73eb55392d6b69  # 8.4
+        image: mysql:8.4@sha256:76f0358884cb92d9a086d24e5671c38048d3fef40f2588703d73eb55392d6b69 # 8.4
         env:
           MYSQL_ROOT_PASSWORD: password
           MYSQL_DATABASE: cattr
@@ -256,21 +319,21 @@ jobs:
 
     steps:
       - name: Check out the PR base commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.event.pull_request.base.sha }}
 
       # The coverage script from the PR itself: the base commit may predate it.
       - name: Check out the coverage script
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: .github/scripts
           path: .ci-scripts
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962  # 2.40.0
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.3'
           extensions: ctype, curl, dom, fileinfo, gd, iconv, intl, json, mbstring, openssl, pdo_mysql, simplexml, tokenizer, xml, zip
@@ -282,7 +345,7 @@ jobs:
         run: echo "path=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Composer downloads
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ steps.composer-cache.outputs.path }}
           key: composer-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('composer.lock') }}
@@ -335,7 +398,7 @@ jobs:
 
   coverage-delta:
     name: Coverage delta
-    needs: [backend, coverage-baseline-lookup, coverage-baseline]
+    needs: [coverage, coverage-baseline-lookup, coverage-baseline]
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -343,7 +406,7 @@ jobs:
     continue-on-error: true
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: .github/scripts
@@ -351,8 +414,8 @@ jobs:
       - name: Compare with the PR base
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_VALID: ${{ needs.backend.outputs.lines_valid }}
-          PR_COVERED: ${{ needs.backend.outputs.lines_covered }}
+          PR_VALID: ${{ needs.coverage.outputs.lines_valid }}
+          PR_COVERED: ${{ needs.coverage.outputs.lines_covered }}
           FOUND: ${{ needs.coverage-baseline-lookup.outputs.found }}
           FOUND_VALID: ${{ needs.coverage-baseline-lookup.outputs.lines_valid }}
           FOUND_COVERED: ${{ needs.coverage-baseline-lookup.outputs.lines_covered }}
@@ -367,27 +430,25 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           # On pull_request the checked-out commit is the test merge commit;
           # its first parent is the base branch, which gives the PR diff.
           fetch-depth: 2
 
-      - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962  # 2.40.0
+      - name: Set up mise tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          php-version: '8.3'
-          extensions: ctype, curl, dom, fileinfo, gd, iconv, intl, json, mbstring, openssl, pdo_mysql, simplexml, tokenizer, xml, zip
-          coverage: none
-          tools: composer:v2, cs2pr:1.8.7
+          version: 2026.12.8
+          install_args: --locked
 
       - name: Get Composer download cache path
         id: composer-cache
         run: echo "path=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Composer downloads
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ steps.composer-cache.outputs.path }}
           key: composer-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('composer.lock') }}
@@ -422,14 +483,7 @@ jobs:
           }
 
           annotate() {
-            # cs2pr exits with 1 when it emitted error annotations; any other
-            # non-zero code means that it could not read the report.
-            local cs2pr_rc=0
-            cs2pr --graceful-warnings phpcs-checkstyle.xml || cs2pr_rc=$?
-            if (( cs2pr_rc > 1 )); then
-              echo "::error::cs2pr failed (exit code ${cs2pr_rc})"
-              exit "${cs2pr_rc}"
-            fi
+            php .github/scripts/checkstyle-annotations.php phpcs-checkstyle.xml
           }
 
           fail_on_errors() {
@@ -511,22 +565,22 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Set up Node.js and pnpm
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78  # v5.3.0
+      - name: Set up mise tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          # Versions come from .nvmrc and package.json, not mise.toml.
-          cache_key: "{{default}}-${{ hashFiles('.nvmrc', 'package.json') }}"
+          version: 2026.12.8
+          install_args: --locked
 
       - name: Get pnpm store path
         id: pnpm-store
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
 
       - name: Cache pnpm store
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'package.json', 'pnpm-workspace.yaml') }}
@@ -536,8 +590,8 @@ jobs:
       - name: Install npm dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint
-        run: pnpm lint
+      - name: Lint and check formatting
+        run: hk check --all
 
       - name: Run JavaScript tests
         run: pnpm test
@@ -560,7 +614,7 @@ jobs:
       frontend: ${{ steps.diff.outputs.frontend }}
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -578,7 +632,7 @@ jobs:
             echo "frontend=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          pattern='^(resources/frontend/|resources/views/|tests/e2e/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|playwright\.config\.js$|webpack\.mix\.js$|vite\.config\.js$|postcss\.config\.js$|\.browserslistrc$|\.nvmrc$|\.github/workflows/tests\.yml$)'
+          pattern='^(resources/frontend/|resources/views/|tests/e2e/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|playwright\.config\.js$|webpack\.mix\.js$|vite\.config\.js$|postcss\.config\.js$|\.browserslistrc$|mise\.toml$|mise\.lock$|\.mise/|\.github/workflows/tests\.yml$)'
           if git diff --name-only "$base" HEAD | grep -qE "$pattern"; then
             echo "frontend=true" >> "$GITHUB_OUTPUT"
           else
@@ -594,7 +648,7 @@ jobs:
 
     services:
       mysql:
-        image: mysql:8.4@sha256:76f0358884cb92d9a086d24e5671c38048d3fef40f2588703d73eb55392d6b69  # 8.4
+        image: mysql:8.4@sha256:76f0358884cb92d9a086d24e5671c38048d3fef40f2588703d73eb55392d6b69 # 8.4
         env:
           MYSQL_ROOT_PASSWORD: password
           MYSQL_DATABASE: cattr
@@ -616,24 +670,22 @@ jobs:
       E2E_BASE_URL: http://127.0.0.1:8000
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962  # 2.40.0
+      - name: Set up mise tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          php-version: '8.3'
-          extensions: ctype, curl, dom, fileinfo, gd, iconv, intl, json, mbstring, openssl, pdo_mysql, simplexml, tokenizer, xml, zip
-          coverage: none
-          tools: composer:v2
+          version: 2026.12.8
+          install_args: --locked
 
       - name: Get Composer download cache path
         id: composer-cache
         run: echo "path=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Composer downloads
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ steps.composer-cache.outputs.path }}
           key: composer-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('composer.lock') }}
@@ -643,18 +695,12 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
 
-      - name: Set up Node.js and pnpm
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78  # v5.3.0
-        with:
-          # Versions come from .nvmrc and package.json, not mise.toml.
-          cache_key: "{{default}}-${{ hashFiles('.nvmrc', 'package.json') }}"
-
       - name: Get pnpm store path
         id: pnpm-store
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
 
       - name: Cache pnpm store
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'package.json', 'pnpm-workspace.yaml') }}
@@ -754,7 +800,7 @@ jobs:
 
       - name: Upload Playwright report
         if: ${{ failure() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
           path: |

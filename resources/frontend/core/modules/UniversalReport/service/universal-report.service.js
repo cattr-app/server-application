@@ -2,54 +2,54 @@ import ReportService from '@/services/report.service';
 import axios from 'axios';
 
 export default class UniversalReportService extends ReportService {
-    constructor(taskService, projectService, userService) {
-        super();
-        this.taskService = taskService;
-        this.projectService = projectService;
-        this.userService = userService;
-    }
+  constructor(taskService, projectService, userService) {
+    super();
+    this.taskService = taskService;
+    this.projectService = projectService;
+    this.userService = userService;
+  }
 
-    getBases() {
-        return axios.get('report/universal-report/bases');
-    }
+  getBases() {
+    return axios.get('report/universal-report/bases');
+  }
 
-    getDataObjectsAndFields(base) {
-        return axios.get(`report/universal-report/data-objects-and-fields?base=${base}`);
-    }
+  getDataObjectsAndFields(base) {
+    return axios.get(`report/universal-report/data-objects-and-fields?base=${base}`);
+  }
 
-    getReports() {
-        return axios.get('report/universal-report');
-    }
+  getReports() {
+    return axios.get('report/universal-report');
+  }
 
-    create(data) {
-        return axios.post('report/universal-report', data);
-    }
+  create(data) {
+    return axios.post('report/universal-report', data);
+  }
 
-    show(id) {
-        return axios.get(`report/universal-report/show?id=${id}`);
-    }
+  show(id) {
+    return axios.get(`report/universal-report/show?id=${id}`);
+  }
 
-    edit(id, data) {
-        return axios.post(`report/universal-report/edit?id=${id}`, data);
-    }
+  edit(id, data) {
+    return axios.post(`report/universal-report/edit?id=${id}`, data);
+  }
 
-    generate(id, data) {
-        return axios.post(`report/universal-report/generate?id=${id}`, data);
-    }
+  generate(id, data) {
+    return axios.post(`report/universal-report/generate?id=${id}`, data);
+  }
 
-    deleteItem(id) {
-        return axios.post('report/universal-report/remove', { id });
-    }
+  deleteItem(id) {
+    return axios.post('report/universal-report/remove', { id });
+  }
 
-    downloadReport(startAt, endAt, id, format) {
-        const params = {
-            start_at: startAt,
-            end_at: endAt,
-            id,
-        };
+  downloadReport(startAt, endAt, id, format) {
+    const params = {
+      start_at: startAt,
+      end_at: endAt,
+      id,
+    };
 
-        return axios.post(`report/universal-report/download`, params, {
-            headers: { Accept: format },
-        });
-    }
+    return axios.post(`report/universal-report/download`, params, {
+      headers: { Accept: format },
+    });
+  }
 }

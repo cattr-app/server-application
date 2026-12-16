@@ -1,6 +1,6 @@
 # Маршрутизация
 
-- - -
+---
 
 Для работы с маршрутизацией используется официальная библиотека Vue Router. Подробнее о Vue Router <https://router.vuejs.org>
 
@@ -11,9 +11,9 @@
 
 ```javascript
 context.addRoute({
-    path: '/users',
-    name: 'users',
-    component: () => import('./views/Users.vue')
+  path: '/users',
+  name: 'users',
+  component: () => import('./views/Users.vue'),
 });
 ```
 

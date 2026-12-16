@@ -8,11 +8,11 @@ import StatusPolicy from './status.policy';
 import ProjectGroupPolicy from './project-group.policy';
 
 store.dispatch('policies/registerPolicies', {
-    task: TaskPolicy,
-    project: ProjectPolicy,
-    user: UserPolicy,
-    invitation: InvitationPolicy,
-    priority: PriorityPolicy,
-    status: StatusPolicy,
-    projectGroup: ProjectGroupPolicy,
+  task: TaskPolicy,
+  project: ProjectPolicy,
+  user: UserPolicy,
+  invitation: InvitationPolicy,
+  priority: PriorityPolicy,
+  status: StatusPolicy,
+  projectGroup: ProjectGroupPolicy,
 });

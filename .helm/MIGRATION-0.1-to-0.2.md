@@ -13,19 +13,19 @@ files are **not migrated automatically**; plan downtime.
 
 ## What changes
 
-| | 0.1.x | 0.2.x |
-|---|---|---|
-| Image | `registry.git.amazingcat.net/cattr/core/app:latest` | `ghcr.io/cattr-app/server:<appVersion>` |
-| Workload | one container, role `all` (migrations in every Pod) | `web`, `queue`, `scheduler` containers + setup Job |
-| `replicaCount` | yes | removed (pvc mode is single-replica) |
-| Files | PVCs `<fullname>-screenshots` / `-attachments` mounted at `storage/app/uploads/*` | one PVC `<fullname>-storage` with the paths the app actually uses |
-| ConfigMap `<fullname>` | yes | removed (env is inline) |
-| `APP_KEY` | generated randomly when unset | never generated; kept from the existing Secret |
-| `REVERB_APP_SECRET` | baked into the image | required value (`cattr.reverbAppSecret`) |
-| DB passwords | defaults `cattr` / `cattrroot` in values | no defaults; kept from the existing Secret on upgrade |
-| Built-in MySQL | on by default, `mysql:8.0`, no PVC protection | opt-in demo (`mysql.enabled: true`), `mysql:8.4.13`, non-root, PVC kept |
-| Ingress | on by default, `ingress.hostname` | off by default, `ingress.hosts[]` |
-| Values | free-form | `values.schema.json` rejects unknown (0.1.x) keys |
+|                        | 0.1.x                                                                             | 0.2.x                                                                   |
+| ---------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Image                  | `registry.git.amazingcat.net/cattr/core/app:latest`                               | `ghcr.io/cattr-app/server:<appVersion>`                                 |
+| Workload               | one container, role `all` (migrations in every Pod)                               | `web`, `queue`, `scheduler` containers + setup Job                      |
+| `replicaCount`         | yes                                                                               | removed (pvc mode is single-replica)                                    |
+| Files                  | PVCs `<fullname>-screenshots` / `-attachments` mounted at `storage/app/uploads/*` | one PVC `<fullname>-storage` with the paths the app actually uses       |
+| ConfigMap `<fullname>` | yes                                                                               | removed (env is inline)                                                 |
+| `APP_KEY`              | generated randomly when unset                                                     | never generated; kept from the existing Secret                          |
+| `REVERB_APP_SECRET`    | baked into the image                                                              | required value (`cattr.reverbAppSecret`)                                |
+| DB passwords           | defaults `cattr` / `cattrroot` in values                                          | no defaults; kept from the existing Secret on upgrade                   |
+| Built-in MySQL         | on by default, `mysql:8.0`, no PVC protection                                     | opt-in demo (`mysql.enabled: true`), `mysql:8.4.13`, non-root, PVC kept |
+| Ingress                | on by default, `ingress.hostname`                                                 | off by default, `ingress.hosts[]`                                       |
+| Values                 | free-form                                                                         | `values.schema.json` rejects unknown (0.1.x) keys                       |
 
 **Chart 0.1.x never persisted uploaded files.** Its PVCs were mounted at
 `storage/app/uploads/screenshots` and `storage/app/uploads/attachments`, but
@@ -110,7 +110,7 @@ nameOverride: cattr-server
 # fullnameOverride: my-cattr   # only if the release had it
 cattr:
   appUrl: https://cattr.example.com
-  reverbAppSecret: "<openssl rand -hex 32>"   # new, required once
+  reverbAppSecret: '<openssl rand -hex 32>' # new, required once
 # Built-in MySQL: keep it explicitly (default is now off)
 mysql:
   enabled: true
@@ -119,13 +119,13 @@ mysql:
 #   host: mysql.example.internal
 setup:
   admin:
-    enabled: false        # the administrator already exists
-ingress:                  # if you used the 0.1.x Ingress
+    enabled: false # the administrator already exists
+ingress: # if you used the 0.1.x Ingress
   enabled: true
   className: nginx
   hosts:
     - host: cattr.example.com
-      paths: [{path: /, pathType: Prefix}]
+      paths: [{ path: /, pathType: Prefix }]
 ```
 
 ```sh

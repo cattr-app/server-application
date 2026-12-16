@@ -4,6 +4,6 @@ import { loginViaUi } from './support/auth.js';
 import { STORAGE_STATE } from './support/constants.js';
 
 test('log in as admin', async ({ page }) => {
-    await loginViaUi(page);
-    await page.context().storageState({ path: STORAGE_STATE });
+  await loginViaUi(page);
+  await page.context().storageState({ path: STORAGE_STATE });
 });

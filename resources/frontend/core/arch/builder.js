@@ -1,9 +1,8 @@
 export default class Builder {
-    routerConfig = {};
+  routerConfig = {};
 
-    constructor(moduleContext) {
-        this.moduleContext = moduleContext;
-        this.routerPrefix =
-            (moduleContext.getRouterPrefix().startsWith('/') ? '' : '/') + moduleContext.getRouterPrefix();
-    }
+  constructor(moduleContext) {
+    this.moduleContext = moduleContext;
+    this.routerPrefix = (moduleContext.getRouterPrefix().startsWith('/') ? '' : '/') + moduleContext.getRouterPrefix();
+  }
 }

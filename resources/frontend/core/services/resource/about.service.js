@@ -1,25 +1,25 @@
 import axios from 'axios';
 
 export default class AboutService {
-    async getGeneralInfo() {
-        const result = await axios.get('about');
+  async getGeneralInfo() {
+    const result = await axios.get('about');
 
-        return result.data;
-    }
+    return result.data;
+  }
 
-    async getStorageInfo() {
-        const result = await axios.get('about/storage');
+  async getStorageInfo() {
+    const result = await axios.get('about/storage');
 
-        return result.data.data;
-    }
+    return result.data.data;
+  }
 
-    startCleanup() {
-        return axios.post('about/storage');
-    }
+  startCleanup() {
+    return axios.post('about/storage');
+  }
 
-    async getReportTypes() {
-        const result = await axios.get('about/reports');
+  async getReportTypes() {
+    const result = await axios.get('about/reports');
 
-        return result.data.data.types;
-    }
+    return result.data.data.types;
+  }
 }

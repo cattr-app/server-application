@@ -11,7 +11,7 @@ screenshots, reports, and a public API.
 ## Screenshots
 
 |               Dashboard                |                  Project report                  |
-|:--------------------------------------:|:------------------------------------------------:|
+| :------------------------------------: | :----------------------------------------------: |
 | ![Cattr dashboard](docs/dashboard.jpg) | ![Cattr project report](docs/project_report.jpg) |
 
 ## Features

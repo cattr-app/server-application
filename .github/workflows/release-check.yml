@@ -8,8 +8,9 @@ on:
       - '.github/workflows/container.yml'
       - 'scripts/release-tags.sh'
       - 'tests/ci/release-tags.sh'
-      - 'scripts/base-image-meta.sh'
-      - 'tests/ci/base-images.sh'
+      - '.github/actions/build-image/**'
+      - '.github/actions/check-image/**'
+      - 'Dockerfile'
   push:
     branches:
       - main
@@ -19,8 +20,9 @@ on:
       - '.github/workflows/container.yml'
       - 'scripts/release-tags.sh'
       - 'tests/ci/release-tags.sh'
-      - 'scripts/base-image-meta.sh'
-      - 'tests/ci/base-images.sh'
+      - '.github/actions/build-image/**'
+      - '.github/actions/check-image/**'
+      - 'Dockerfile'
 
 permissions:
   contents: read
@@ -30,12 +32,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Test release tag classification
         run: bash tests/ci/release-tags.sh
 
-      - name: Test base image workflow consistency
-        run: bash tests/ci/base-images.sh
+      - name: Check that CI and release use the same build action
+        run: |
+          set -euo pipefail
+          grep -Fq 'uses: ./.github/actions/build-image' .github/workflows/container.yml
+          grep -Fq 'uses: ./.github/actions/build-image' .github/workflows/release.yml

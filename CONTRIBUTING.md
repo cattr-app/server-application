@@ -279,24 +279,24 @@ Breaking changes may be accepted, but they should first be discussed through an 
 
 The repository contains both the server-side application and the web frontend.
 
-| Path                  | Purpose                                               |
-|-----------------------|-------------------------------------------------------|
-| `app/`                | Laravel application code                              |
-| `bootstrap/app.php`   | Application setup: routing, middleware, and exceptions |
-| `bootstrap/providers.php` | Service providers registered for the application  |
-| `config/`             | Application configuration                             |
-| `database/`           | Migrations, seeders, and factories                    |
-| `routes/`             | API, web, and operational routes                      |
-| `routes/console.php`  | Artisan commands and scheduled tasks                  |
-| `resources/frontend/` | Vue frontend application                              |
-| `modules/`            | Backend modules                                       |
-| `tests/`              | Backend unit and feature tests                        |
-| `runtime/`            | Runtime configuration for Caddy, PHP, and cron        |
-| `init/`               | Container entrypoint and Pebble service configuration |
-| `build/base/`         | apko definitions for runtime and builder images       |
-| `build/packages/`     | Melange package definitions                           |
-| `.github/workflows/`  | GitHub Actions workflows                              |
-| `.helm/`              | Helm deployment files                                 |
+| Path                      | Purpose                                                |
+| ------------------------- | ------------------------------------------------------ |
+| `app/`                    | Laravel application code                               |
+| `bootstrap/app.php`       | Application setup: routing, middleware, and exceptions |
+| `bootstrap/providers.php` | Service providers registered for the application       |
+| `config/`                 | Application configuration                              |
+| `database/`               | Migrations, seeders, and factories                     |
+| `routes/`                 | API, web, and operational routes                       |
+| `routes/console.php`      | Artisan commands and scheduled tasks                   |
+| `resources/frontend/`     | Vue frontend application                               |
+| `modules/`                | Backend modules                                        |
+| `tests/`                  | Backend unit and feature tests                         |
+| `runtime/`                | Runtime configuration for Caddy, PHP, and cron         |
+| `init/`                   | Container entrypoint and Pebble service configuration  |
+| `build/base/`             | apko definitions for runtime and builder images        |
+| `build/packages/`         | Melange package definitions                            |
+| `.github/workflows/`      | GitHub Actions workflows                               |
+| `.helm/`                  | Helm deployment files                                  |
 
 The production application is distributed as a single container containing the backend, compiled frontend, Caddy, Laravel Octane, queue worker, Laravel Reverb, and scheduled jobs.
 
@@ -308,14 +308,14 @@ Laravel Octane, and Laravel Reverb.
 
 Use the versions declared by the repository whenever possible.
 
-| Dependency | Version source                        |
-|------------|---------------------------------------|
-| PHP        | `.php-version`, `composer.json`        |
-| Laravel    | `composer.json`                       |
-| Node.js    | `.nvmrc`                              |
-| pnpm       | `packageManager` in `package.json`    |
-| Composer   | Composer 2.x                          |
-| Database   | MySQL-compatible database             |
+| Dependency | Version source                     |
+| ---------- | ---------------------------------- |
+| PHP        | `.php-version`, `composer.json`    |
+| Laravel    | `composer.json`                    |
+| Node.js    | `.nvmrc`                           |
+| pnpm       | `packageManager` in `package.json` |
+| Composer   | Composer 2.x                       |
+| Database   | MySQL-compatible database          |
 
 Mise is an optional way to install Node.js and pnpm using these version
 declarations. PHP is intentionally not managed by this repository's
@@ -744,10 +744,10 @@ External frontend package registration is build-time configuration in
 
 ```json
 {
-    "AmazingCat_RedmineIntegration": {
-        "type": "package",
-        "ref": "@amazingcat/cattr-redmine-integration"
-    }
+  "AmazingCat_RedmineIntegration": {
+    "type": "package",
+    "ref": "@amazingcat/cattr-redmine-integration"
+  }
 }
 ```
 

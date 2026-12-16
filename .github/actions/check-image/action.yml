@@ -1,0 +1,115 @@
+name: Check Cattr image
+description: Validate the assembled runtime, scan it and export it for Helm smoke tests.
+inputs:
+  image:
+    description: Local Buildah image reference.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Export image for Kind
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+      run: |
+        set -euo pipefail
+        buildah push "$IMAGE" "docker-archive:${RUNNER_TEMP}/cattr-image.tar:ghcr.io/cattr-app/server:ci"
+        docker load -i "${RUNNER_TEMP}/cattr-image.tar"
+
+    - name: Check runtime
+      shell: bash
+      run: |
+        set -euo pipefail
+        docker run --rm --entrypoint /bin/sh ghcr.io/cattr-app/server:ci -ec '
+          test "$(id -u)" = 10000
+          test "$(id -g)" = 10000
+          test -w /opt/cattr/app/storage
+          test -w /opt/cattr/app/bootstrap/cache
+          test ! -w /opt/cattr/app/artisan
+          test ! -e /opt/cattr/app/.env
+          test -L /opt/cattr/app/public/storage
+          test -s /opt/cattr/app/public/dist/app.js
+          test -s /opt/cattr/app/public/dist/app.css
+          test -s /opt/cattr/app/public/mix-manifest.json
+          for tool in mise node npm pnpm composer corepack gcc go; do
+            if command -v "$tool" >/dev/null 2>&1; then
+              echo "Unexpected runtime tool: $tool" >&2
+              exit 1
+            fi
+          done
+          php -v
+          php --ini
+          caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+          pebble version --client
+          supercronic -test /opt/cattr/crontab
+        '
+        docker run --rm --entrypoint php ghcr.io/cattr-app/server:ci -r '
+          foreach (["swoole", "redis", "apcu", "igbinary", "gd", "intl", "pdo_mysql", "pcntl", "openssl", "curl", "zip"] as $ext) {
+            if (!extension_loaded($ext)) {
+              fwrite(STDERR, "Missing extension: $ext\n");
+              exit(1);
+            }
+          }
+        '
+
+    - name: Upload the tested image for Kind
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: cattr-ci-image
+        path: ${{ runner.temp }}/cattr-image.tar
+        if-no-files-found: error
+        retention-days: 1
+        compression-level: 0
+        overwrite: true
+
+    - name: Export image
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+      run: |
+        set -euo pipefail
+        buildah push "${IMAGE}" "oci:${RUNNER_TEMP}/image-oci"
+
+    # The scan is advisory: it never fails the job. Findings (HIGH/CRITICAL
+    # with an available fix) are written to the job summary.
+    - name: Scan image with Trivy
+      shell: bash
+      env:
+        TRIVY_IMAGE: aquasec/trivy@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c # 0.76.1
+      run: |
+        set -euo pipefail
+
+        # Keep scanning advisory even when the scanner itself fails.
+        set +e
+        (
+          set -euo pipefail
+          docker run --rm -v "${RUNNER_TEMP}:/scan" "${TRIVY_IMAGE}" \
+            image \
+            --input /scan/image-oci \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --format json \
+            --output /scan/trivy.json \
+            --exit-code 0 \
+            --no-progress
+
+          docker run --rm -v "${RUNNER_TEMP}:/scan" "${TRIVY_IMAGE}" \
+            convert --scanners vuln --format table --output /scan/trivy.txt /scan/trivy.json
+
+          cat "${RUNNER_TEMP}/trivy.txt"
+
+          {
+            echo '## Trivy image scan (advisory)'
+            echo
+            echo 'HIGH/CRITICAL vulnerabilities with an available fix:'
+            echo
+            echo '```'
+            cat "${RUNNER_TEMP}/trivy.txt"
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+        )
+        rc=$?
+        if [ "$rc" -ne 0 ]; then
+          echo "::warning::Trivy image scan failed (exit $rc)"
+        fi

@@ -6,8 +6,14 @@ printf '%s\n' v4.0.2 v4.1.1 v4.2.0 v4.10.0 v4.11.0-rc.1 v4.12.0-beta.1 v4.13.0-a
 export RELEASE_TAGS_FILE="$tags"
 
 # Chart.yaml in git must stay a placeholder.
-grep -qx 'version: 0.0.0' .helm/Chart.yaml
-grep -qx 'appVersion: "0.0.0"' .helm/Chart.yaml
+grep -Fqx 'version: 0.0.0' .helm/Chart.yaml || {
+  echo "ERROR: Chart.yaml must contain placeholder version 0.0.0" >&2
+  exit 1
+}
+grep -Eqx "appVersion: (\"0\.0\.0\"|'0\.0\.0')" .helm/Chart.yaml || {
+  echo "ERROR: Chart.yaml must contain placeholder appVersion 0.0.0" >&2
+  exit 1
+}
 
 out="$(bash .helm/ci/release-metadata.sh helm/v0.2.0)"
 # 4.10.0 beats 4.2.0 (SemVer, not lexical); the pre-release 4.11.0-rc.1 is ignored.

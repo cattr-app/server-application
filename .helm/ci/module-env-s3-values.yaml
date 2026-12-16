@@ -4,7 +4,7 @@ cattr:
   appKey: base64:Y2ktZHVtbXktYXBwLWtleS0zMi1ieXRlcy1sb25nISE=
   reverbAppSecret: ci-dummy-reverb-secret
   env:
-    MAIL_PORT: "587"
+    MAIL_PORT: '587'
   extraEnv:
     - name: MAIL_PASSWORD
       valueFrom:
