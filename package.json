@@ -67,7 +67,7 @@
   "devDependencies": {
     "@babel/core": "^7.23.7",
     "@playwright/test": "1.64.1",
-    "@redocly/cli": "2.66.0",
+    "@redocly/cli": "2.88.0",
     "autoprefixer": "^10.6.2",
     "clean-webpack-plugin": "^4.0.0",
     "core-js": "^3.51.0",
