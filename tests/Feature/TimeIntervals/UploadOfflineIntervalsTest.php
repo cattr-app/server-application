@@ -205,6 +205,21 @@ class UploadOfflineIntervalsTest extends TestCase
         $this->assertDatabaseMissing('time_intervals', ['user_id' => $this->worker->id]);
     }
 
+    public function test_encrypted_digest_out_of_range(): void
+    {
+        $content = MessagePack::pack([$this->interval()]);
+        $publicKey = RSA::load(Settings::scope('core.offline-sync')->get('public_key'));
+        $digest = str_repeat("\xff", intdiv($publicKey->getLength() + 7, 8));
+
+        $response = $this->uploadArchive(
+            $this->worker,
+            $this->archive($content, $digest)
+        );
+
+        $response->assertError(400);
+        $this->assertDatabaseMissing('time_intervals', ['user_id' => $this->worker->id]);
+    }
+
     public function test_truncated_encrypted_digest(): void
     {
         $content = MessagePack::pack([$this->interval()]);
