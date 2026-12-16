@@ -3,40 +3,40 @@
 lockfile_version = 5
 
 [[tools.caddy]]
-version = "2.11.7"
+version = "2.11.9"
 backend = "aqua:caddyserver/caddy"
-specifiers = ["2.11.7"]
+specifiers = ["2.11.9"]
 
 [tools.caddy."platforms.linux-x64"]
-checksum = "sha256:727b91701a392de6ebc5027509f548bf39979e5216340d0faed8fa5e69c84f8b"
+checksum = "sha256:5b8cb7faf8726a2028ad96a66e54e6e81e8f361bc6175e5d22bbd997cc5177fb"
 checksum_source = "mise-versions"
-url = "https://github.com/caddyserver/caddy/releases/download/v2.11.7/caddy_2.11.7_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/caddyserver/caddy/releases/assets/607245028"
+url = "https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/caddyserver/caddy/releases/assets/711594947"
 
 [[tools."github:aptible/supercronic"]]
-version = "0.2.49"
+version = "0.2.52"
 backend = "github:aptible/supercronic"
-specifiers = ["0.2.49"]
+specifiers = ["0.2.52"]
 
 [tools."github:aptible/supercronic".options]
 asset_pattern = "supercronic-linux-amd64"
 
 [tools."github:aptible/supercronic"."platforms.linux-x64"]
-checksum = "sha256:a53ae236602c7338aba3fbaff40bda6300eae3b9fedb8261eb06cfe3724430c1"
+checksum = "sha256:e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f"
 checksum_source = "mise-versions"
-url = "https://github.com/aptible/supercronic/releases/download/v0.2.49/supercronic-linux-amd64"
-url_api = "https://api.github.com/repos/aptible/supercronic/releases/assets/514408665"
+url = "https://github.com/aptible/supercronic/releases/download/v0.2.52/supercronic-linux-amd64"
+url_api = "https://api.github.com/repos/aptible/supercronic/releases/assets/813924370"
 
 [[tools."github:canonical/pebble"]]
-version = "1.32.2"
+version = "1.33.4"
 backend = "github:canonical/pebble"
-specifiers = ["1.32.2"]
+specifiers = ["1.33.4"]
 
 [tools."github:canonical/pebble".options]
 asset_pattern = "pebble_v*_linux_amd64.tar.gz"
 
 [tools."github:canonical/pebble"."platforms.linux-x64"]
-checksum = "sha256:4a8f71025e7c004a8aa6530ae6f4f4236b4ec3dae59caf942a930131d1e090d7"
-url = "https://github.com/canonical/pebble/releases/download/v1.32.2/pebble_v1.32.2_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/canonical/pebble/releases/assets/550044079"
+checksum = "sha256:208135874b05b1587ee6ff3d374a5abad6ebd7606503e49a7c2f37d4ef7328ab"
+url = "https://github.com/canonical/pebble/releases/download/v1.33.4/pebble_v1.33.4_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/canonical/pebble/releases/assets/845169911"
 provenance = "github-attestations"
