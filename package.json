@@ -85,7 +85,7 @@
     "postcss": "^8.5.31",
     "process": "0.11.10",
     "resolve-url-loader": "^5.0.0",
-    "sass": "^1.70.0",
+    "sass": "^1.109.0",
     "sass-loader": "^13.3.3",
     "sass-resources-loader": "^2.2.5",
     "vue-eslint-parser": "^10.4.2",
