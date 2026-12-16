@@ -27,6 +27,44 @@ class QueryHelper
     ];
 
     /**
+     * Whether the model has such a column and a request may filter by it: hidden attributes never qualify.
+     *
+     * The schema and the database match column names case-insensitively, so the hidden attributes are
+     * compared the same way, otherwise "PASSWORD" would pass for "password".
+     */
+    private static function isFilterableColumn(Model $model, string $column): bool
+    {
+        return !in_array(strtolower($column), array_map('strtolower', $model->getHidden()), true)
+            && Schema::hasColumn($model->getTable(), $column);
+    }
+
+    /**
+     * Keeps only the search fields that name a filterable column of the model or, as "relation.column",
+     * of one of its relations. Anything else is dropped.
+     *
+     * @param string[] $fields
+     *
+     * @return string[]
+     */
+    private static function filterSearchFields(Model $model, array $fields): array
+    {
+        return array_values(array_filter($fields, static function ($field) use ($model): bool {
+            if (!is_string($field)) {
+                return false;
+            }
+
+            $parts = explode('.', $field);
+
+            return match (count($parts)) {
+                1 => self::isFilterableColumn($model, $parts[0]),
+                2 => self::isRelation($model, $parts[0])
+                    && self::isFilterableColumn($model->{$parts[0]}()->getModel(), $parts[1]),
+                default => false,
+            };
+        }));
+    }
+
+    /**
      * Whether a filter key names a relation of the model. Only public methods declared to return
      * a Relation qualify, so a filter can never call an arbitrary model method such as save().
      */
@@ -88,7 +126,12 @@ class QueryHelper
         }
 
         if (isset($filter['search']['query'], $filter['search']['fields'])) {
-            $query = self::buildSearchQuery($query, $filter['search']['query'], $filter['search']['fields']);
+            $query = self::buildSearchQuery(
+                $query,
+                $model,
+                $filter['search']['query'],
+                $filter['search']['fields']
+            );
         }
 
         if (isset($filter['where'])) {
@@ -103,9 +146,8 @@ class QueryHelper
                     }
 
                     $relations[$domain][$filterParam] = $param;
-                } elseif (Schema::hasColumn($table, $key) &&
-                    !in_array($key, static::RESERVED_REQUEST_KEYWORDS, true) &&
-                    !in_array($key, $model->getHidden(), true)
+                } elseif (!in_array($key, static::RESERVED_REQUEST_KEYWORDS, true) &&
+                    self::isFilterableColumn($model, $key)
                 ) {
                     [$operator, $value] = is_array($param) ? array_values($param) : ['=', $param];
 
@@ -180,23 +222,24 @@ class QueryHelper
      *
      * @return Builder
      */
-    private static function buildSearchQuery(Builder $query, string $search, array $fields): Builder
+    private static function buildSearchQuery(Builder $query, Model $model, string $search, array $fields): Builder
     {
+        $fields = self::filterSearchFields($model, $fields);
+
+        if ($fields === []) {
+            return $query;
+        }
+
         $value = "%$search%";
 
         return $query->where(static function ($query) use ($value, $fields) {
-            $field = array_shift($fields);
-            if (str_contains($field, '.')) {
-                [$relation, $relationField] = explode('.', $field);
-                $query->whereHas($relation, static fn(Builder $query) => $query->where($relationField, 'like', $value));
-            } else {
-                $query->where($field, 'like', $value);
-            }
-
             foreach ($fields as $field) {
                 if (str_contains($field, '.')) {
                     [$relation, $relationField] = explode('.', $field);
-                    $query->orWhereHas($relation, static fn(Builder $query) => $query->where($relationField, 'like', $value));
+                    $query->orWhereHas(
+                        $relation,
+                        static fn(Builder $query) => $query->where($relationField, 'like', $value)
+                    );
                 } else {
                     $query->orWhere($field, 'like', $value);
                 }
