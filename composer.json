@@ -42,7 +42,7 @@
     "phpoffice/phpspreadsheet": "^1.30",
     "phpseclib/phpseclib": "^4.0",
     "promphp/prometheus_client_php": "^2.15",
-    "rybakit/msgpack": "^0.10.0",
+    "rybakit/msgpack": "^0.12.0",
     "spatie/temporary-directory": "^2.2",
     "staudenmeir/laravel-adjacency-list": "^1.24"
   },
