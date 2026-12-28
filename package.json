@@ -19,8 +19,7 @@
     "test": "node --test tests/js/*.test.cjs",
     "test:e2e": "playwright test",
     "test:e2e:update": "playwright test --project=visual-desktop --project=visual-mobile --update-snapshots=changed",
-    "build:pages": "node scripts/build-pages.cjs",
-    "build:base": "node scripts/build-base-images.cjs"
+    "build:pages": "node scripts/build-pages.cjs"
   },
   "dependencies": {
     "@amazingcat/cattr-demo-module": "^3.1.0",
