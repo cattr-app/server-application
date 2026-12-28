@@ -37,7 +37,11 @@ services:
   queue:
     override: replace
     summary: Laravel queue worker
-    command: php artisan queue:work --sleep=3 --no-interaction
+    # The primary queue of the configured connection (as in config/queue.php), then the repair queue "thumbnails"
+    command: >-
+      sh -c 'q=default;
+      case "${QUEUE_CONNECTION:-database}" in redis) q="${REDIS_QUEUE:-default}";; sqs) q="${SQS_QUEUE:-default}";; esac;
+      exec php artisan queue:work --queue="$q,thumbnails" --sleep=3 --no-interaction'
     startup: disabled
     environment:
       CATTR_LOG_SERVICE: queue

@@ -52,7 +52,7 @@ Without Ingress/HTTPRoute the chart is reachable through Service
 | Nodes                      | single node (RWO volume)                                                     | multi-node                                                                 |
 
 Roles (container `args`): `web` runs Caddy, Octane and Reverb (Caddy proxies
-`/app/*` WebSocket upgrades to Reverb on loopback), `queue` runs `queue:work`,
+`/app/*` WebSocket upgrades to Reverb on loopback), `queue` runs `queue:work` on the primary queue of the configured connection plus `thumbnails` (the Pebble layer of the image; the chart passes no command),
 `scheduler` runs supercronic -> `schedule:run` every minute. No application
 Pod runs migrations or creates administrators.
 
