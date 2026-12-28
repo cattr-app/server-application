@@ -319,7 +319,7 @@ The repository contains both the server-side application and the web frontend.
 | `mise.toml`, `mise.lock`  | Development tools, tasks, and locked tool versions     |
 | `mise.container.toml`     | Additional tools packaged into the runtime image       |
 | `.github/workflows/`      | GitHub Actions workflows                               |
-| `deployments/`           | Compose configuration and Helm chart                   |
+| `deployments/`            | Compose configuration and Helm chart                   |
 
 The production application is distributed as a single container containing the backend, compiled frontend, Caddy, Laravel Octane, queue worker, Laravel Reverb, and scheduled jobs.
 

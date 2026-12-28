@@ -19,7 +19,7 @@ node = "24.21.0"
 pnpm = "12.31.0"
 
 hk = "2.19.0"
-betterleaks = "1.10.1"
+betterleaks = "2.0.3"
 
 "npm:oxlint" = "1.99.0"
 "npm:oxfmt" = "0.84.0"
@@ -39,12 +39,14 @@ description = "Install optional local Git hooks"
 run = "hk install"
 
 [tasks."bootstrap:helpers"]
+# oxfmt-ignore
 run = [
   "php artisan ide-helper:generate",
   "php artisan ide-helper:meta"
 ]
 
 [tasks."bootstrap:db"]
+# oxfmt-ignore
 run = [
   "php artisan migrate",
   "php artisan db:seed --class=InitialSeeder"
