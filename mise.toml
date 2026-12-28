@@ -26,6 +26,7 @@ hk = "2.19.0"
 [env]
 HK_MISE = 1
 PHP_INI_SCAN_DIR = "{{config_root}}/runtime/php/conf.d"
+_.file = ".env"
 
 [env._.php]
 prebuilt_static = true
