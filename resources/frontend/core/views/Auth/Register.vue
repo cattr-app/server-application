@@ -164,10 +164,10 @@
       async validateToken() {
         try {
           const { data } = await axios.get(`/auth/register/${this.token}`);
-          this.email = data.email;
+          this.email = data.data.email;
           this.isTokenValid = true;
         } catch ({ response }) {
-          if (response.status === 404) {
+          if (response?.status === 404) {
             this.$router.replace({ name: 'not-found' });
           }
         }
@@ -187,7 +187,7 @@
 
           this.isRegisterSuccess = true;
         } catch ({ response }) {
-          this.errorMessage = response.data.error;
+          this.errorMessage = response?.data?.error?.message ?? response?.data?.message ?? null;
         } finally {
           this.isLoading = false;
         }
