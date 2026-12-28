@@ -39,12 +39,14 @@ description = "Install optional local Git hooks"
 run = "hk install"
 
 [tasks."bootstrap:helpers"]
+# oxfmt-ignore
 run = [
   "php artisan ide-helper:generate",
   "php artisan ide-helper:meta"
 ]
 
 [tasks."bootstrap:db"]
+# oxfmt-ignore
 run = [
   "php artisan migrate",
   "php artisan db:seed --class=InitialSeeder"
