@@ -51,7 +51,8 @@ class RegenerateScreenshotThumbnails extends Command
                 try {
                     GenerateScreenshotThumbnail::dispatch($interval->id);
                 } catch (Throwable $e) {
-                    report($e);
+                    // Reporting itself may fail (e.g. unwritable log); that must not end the scan either
+                    rescue(static fn () => report($e), report: false);
                     $failed++;
                 }
             }
