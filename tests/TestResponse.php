@@ -100,7 +100,7 @@ class TestResponse extends BaseTestResponse
         return is_array($json) && ($json['success'] ?? false) === true && array_key_exists('data', $json);
     }
 
-    public function assertError(int $status, string $type = null, bool $hasInfo = false): TestResponse
+    public function assertError(int $status, ?string $type = null, bool $hasInfo = false): TestResponse
     {
         $this->assertStatus($status);
         $this->assertJsonStructure(['error' => ['code', 'message']]);

@@ -21,7 +21,7 @@ class SaveTaskEditHistory implements ShouldQueue
     private array $changes;
     private array $original;
 
-    public function __construct(protected Task $task, protected User $author, array $changes = null, array $original = null)
+    public function __construct(protected Task $task, protected User $author, ?array $changes = null, ?array $original = null)
     {
         $this->timestamp = now();
         $this->changes = $changes ?: $task->getChanges();

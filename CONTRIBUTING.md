@@ -324,7 +324,7 @@ The repository contains both the server-side application and the web frontend.
 The production application is distributed as a single container containing the backend, compiled frontend, Caddy, Laravel Octane, queue worker, Laravel Reverb, and scheduled jobs.
 
 The build stages use a Debian-based mise image. The final image uses Alpine
-with PHP 8.3, Caddy, Pebble, and supercronic.
+with PHP 8.5, Caddy, Pebble, and supercronic.
 
 ## Development requirements
 
@@ -506,7 +506,7 @@ Generated frontend output should not be committed.
 
 ## Backend development
 
-The backend is a Laravel 13 application running on PHP 8.3.
+The backend is a Laravel 13 application running on PHP 8.5.
 
 Available Artisan commands can be inspected with:
 

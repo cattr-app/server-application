@@ -14,6 +14,7 @@
     "source": "https://github.com/cattr-app/server-application"
   },
   "require": {
+    "php": "^8.5",
     "ext-gd": "*",
     "ext-intl": "*",
     "ext-json": "*",
@@ -34,12 +35,12 @@
     "laravel/reverb": "^1.0",
     "laravel/sanctum": "^4.0",
     "league/flysystem-aws-s3-v3": "^3.0",
-    "maatwebsite/excel": "^3.1",
+    "maatwebsite/excel": "^4.0",
     "matanyadaev/laravel-eloquent-spatial": "^4.8",
     "mpdf/mpdf": "^8.0",
     "nesbot/carbon": "^3.0",
     "nwidart/laravel-modules": "^13.0",
-    "phpoffice/phpspreadsheet": "^1.30",
+    "phpoffice/phpspreadsheet": "^5.11",
     "phpseclib/phpseclib": "^4.0",
     "promphp/prometheus_client_php": "^2.15",
     "rybakit/msgpack": "^0.12.0",

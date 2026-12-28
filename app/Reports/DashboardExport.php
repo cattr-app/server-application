@@ -203,7 +203,7 @@ class DashboardExport extends AppReport implements FromCollection, WithMapping, 
         return __('Dashboard_Report');
     }
 
-    public function defaultStyles(Style $defaultStyle)
+    public function defaultStyles(Style $defaultStyle): ?array
     {
         return ['alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT]];
     }

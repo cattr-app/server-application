@@ -152,7 +152,7 @@ class UniversalReportExport extends AppReport implements FromCollection, ShouldA
         return __('Universal_Report');
     }
 
-    public function defaultStyles(Style $defaultStyle)
+    public function defaultStyles(Style $defaultStyle): ?array
     {
         return ['alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT]];
     }

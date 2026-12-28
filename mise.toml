@@ -14,7 +14,7 @@ prune = true
 php = "https://github.com/verzly/mise-php"
 
 [tools]
-php = "8.3.37"
+php = "8.5.13"
 node = "24.21.0"
 pnpm = "12.31.0"
 

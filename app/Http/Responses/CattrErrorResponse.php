@@ -7,7 +7,7 @@ use Flugg\Responder\Contracts\ErrorSerializer;
 
 class CattrErrorResponse implements ErrorSerializer
 {
-    public function format($errorCode = null, string $message = null, array $data = null): array
+    public function format($errorCode = null, ?string $message = null, ?array $data = null): array
     {
         $response = [
             'error' => [

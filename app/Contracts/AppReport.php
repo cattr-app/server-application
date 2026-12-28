@@ -13,5 +13,5 @@ abstract class AppReport
 
     abstract public function getLocalizedReportName(): string;
 
-    abstract public function store(string $filePath = null, string $disk = null, string $writerType = null, $diskOptions = []);
+    abstract public function store(?string $filePath = null, ?string $disk = null, ?string $writerType = null, $diskOptions = []);
 }
