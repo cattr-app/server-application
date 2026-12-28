@@ -444,8 +444,11 @@ Some functionality requires additional processes.
 Start the queue worker:
 
 ```bash
-php artisan queue:work
+php artisan queue:work --queue=default,thumbnails
 ```
+
+The `thumbnails` queue holds the jobs of `cattr:screenshots:thumbnails` (missing thumbnail repair); it is listed
+after `default`, so a large backlog never delays other jobs.
 
 Start the realtime server:
 

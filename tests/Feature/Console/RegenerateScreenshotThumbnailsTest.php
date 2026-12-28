@@ -44,6 +44,7 @@ class RegenerateScreenshotThumbnailsTest extends TestCase
 
         $this->artisan('cattr:screenshots:thumbnails')->assertSuccessful();
 
+        Queue::assertPushedOn(GenerateScreenshotThumbnail::BACKFILL_QUEUE, GenerateScreenshotThumbnail::class);
         Queue::assertPushed(GenerateScreenshotThumbnail::class, 1);
 
         // The job the command queued (not a hand-made one) restores this interval's thumbnail
@@ -94,5 +95,18 @@ class RegenerateScreenshotThumbnailsTest extends TestCase
 
         Storage::assertMissing($service->getThumbPath($first->id));
         Storage::assertExists($service->getThumbPath($second->id));
+    }
+
+    public function test_soft_deleted_interval_is_skipped(): void
+    {
+        $service = $this->useDisk('local');
+        $interval = IntervalFactory::create();
+        $this->putScreenshot($service, $interval->id);
+        $interval->delete();
+        Queue::fake();
+
+        $this->artisan('cattr:screenshots:thumbnails')->assertSuccessful();
+
+        Queue::assertNothingPushed();
     }
 }

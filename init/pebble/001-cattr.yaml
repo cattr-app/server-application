@@ -37,7 +37,7 @@ services:
   queue:
     override: replace
     summary: Laravel queue worker
-    command: php artisan queue:work --sleep=3 --no-interaction
+    command: php artisan queue:work --queue=default,thumbnails --sleep=3 --no-interaction
     startup: disabled
     environment:
       CATTR_LOG_SERVICE: queue

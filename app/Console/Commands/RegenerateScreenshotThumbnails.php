@@ -17,6 +17,11 @@ use Throwable;
  * The default disk (local or S3) is listed once per folder, so no request per interval is made. The files are named
  * after a hash of the interval id, hence the intervals are matched to the files by the paths they would have.
  *
+ * Soft-deleted intervals are skipped: their screenshot is being removed, a thumbnail must not be recreated for it.
+ *
+ * The jobs go to a separate queue, which workers read after the default one (see init/pebble/001-cattr.yaml), so a
+ * large backlog never delays other jobs such as the attachment checks.
+ *
  * Scale limit: the listings are streamed, but a 16-byte digest of every listed path is kept in memory for the whole
  * scan (about 100 bytes per file in PHP), i.e. memory grows linearly with the number of stored screenshots. That is
  * fine up to a few hundred thousand screenshots; a much larger storage would need a bounded strategy (a persisted
@@ -39,7 +44,7 @@ class RegenerateScreenshotThumbnails extends Command
 
         $missing = 0;
         $failed = 0;
-        TimeInterval::withoutGlobalScopes()->withTrashed()->select('id')->lazyById()->each(
+        TimeInterval::withoutGlobalScopes()->select('id')->lazyById()->each(
             function (TimeInterval $interval) use ($service, $screenshots, $thumbnails, $dryRun, &$missing, &$failed) {
                 if (!isset($screenshots[self::key($service->getScreenshotPath($interval))])
                     || isset($thumbnails[self::key($service->getThumbPath($interval))])
@@ -54,7 +59,7 @@ class RegenerateScreenshotThumbnails extends Command
 
                 // With the sync queue the thumbnail is built inline, so one broken screenshot must not stop the scan
                 try {
-                    GenerateScreenshotThumbnail::dispatch($interval->id);
+                    GenerateScreenshotThumbnail::dispatch($interval->id)->onQueue(GenerateScreenshotThumbnail::BACKFILL_QUEUE);
                 } catch (Throwable $e) {
                     // Reporting itself may fail (e.g. unwritable log); that must not end the scan either
                     rescue(static fn () => report($e), report: false);

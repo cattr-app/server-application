@@ -15,6 +15,9 @@ class GenerateScreenshotThumbnail implements ShouldQueue, ShouldBeUnique
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    /** Queue of the jobs dispatched by the repair command: workers must listen to it after the default one */
+    public const BACKFILL_QUEUE = 'thumbnails';
+
     public int $uniqueFor = 3600;
 
     public int $tries = 3;
