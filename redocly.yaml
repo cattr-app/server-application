@@ -13,8 +13,3 @@ rules:
 # Redoc options. They must live under the top-level `openapi:` key (`theme.openapi` is ignored by CLI 2.x).
 openapi:
   hideDownloadButton: false
-  theme:
-    logo:
-      maxHeight: 80px
-      maxWidth: 80px
-      gutter: 12px
