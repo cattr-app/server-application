@@ -1,4 +1,6 @@
+#!/usr/bin/env php
 <?php
+//MISE description="List routes without feature test coverage"
 
 /**
  * Lists the routes that no feature test calls.
@@ -7,15 +9,15 @@
  * matched route, and prints the registered routes missing from that log as a Markdown checklist.
  * Tests that opt out of recording (the GET route smoke test) do not count.
  *
- *   php scripts/route-coverage.php                    # run the Feature suite, then report
- *   php scripts/route-coverage.php --log=routes.log   # report from the log of an earlier run
+ *   mise run route-coverage                   # run the Feature suite, then report
+ *   mise run route-coverage --log=routes.log  # report from the log of an earlier run
  */
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 
-$root = dirname(__DIR__);
+$root = dirname(__DIR__, 2);
 
 $options = getopt('', ['log:']);
 $log = $options['log'] ?? null;

@@ -18,8 +18,7 @@
     "lint": "eslint resources/frontend/",
     "test": "node --test tests/js/*.test.cjs",
     "test:e2e": "playwright test",
-    "test:e2e:update": "playwright test --project=visual-desktop --project=visual-mobile --update-snapshots=changed",
-    "build:pages": "node scripts/build-pages.cjs"
+    "test:e2e:update": "playwright test --project=visual-desktop --project=visual-mobile --update-snapshots=changed"
   },
   "dependencies": {
     "@amazingcat/cattr-demo-module": "^3.1.0",

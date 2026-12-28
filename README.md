@@ -67,7 +67,7 @@ The export needs `composer install` with dev dependencies and a migrated databas
 ```bash
 php artisan scramble:export --path=storage/app/tmp/openapi.json
 pnpm install --frozen-lockfile
-pnpm build:pages
+mise run build:pages
 ```
 
 ## Modules

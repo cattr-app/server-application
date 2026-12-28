@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+#MISE description="Classify a release tag and write GitHub Actions outputs"
+
 set -euo pipefail
 
 # OCI tags cannot contain SemVer build metadata ('+'), so accept only the

@@ -1,4 +1,4 @@
-# Redocly CLI configuration for the API reference (`pnpm build:pages`, .github/workflows/pages.yml).
+# Redocly CLI configuration for the API reference (`mise run build:pages`, .github/workflows/pages.yml).
 extends:
   - recommended
 
@@ -13,3 +13,4 @@ rules:
 # Redoc options. They must live under the top-level `openapi:` key (`theme.openapi` is ignored by CLI 2.x).
 openapi:
   hideDownloadButton: false
+  htmlTemplate: docs/api/template.hbs

@@ -29,7 +29,7 @@ abstract class TestCase extends BaseTestCase
 {
     use DatabaseTransactions;
 
-    /** Whether requests of this test count as endpoint coverage, see scripts/route-coverage.php. */
+    /** Whether requests of this test count as endpoint coverage. See the route-coverage mise task. */
     protected bool $recordsRouteCoverage = true;
 
     protected function setUp(): void

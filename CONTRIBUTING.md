@@ -613,7 +613,7 @@ Every backend bug fix comes with a test of the matching type that reproduces the
 The smoke test only catches crashes. To list the routes that no feature test calls, run:
 
 ```bash
-php scripts/route-coverage.php
+mise run route-coverage
 ```
 
 It runs the Feature suite with `ROUTE_COVERAGE_LOG` set, so that `tests/TestCase.php` records every matched route, and prints the remaining routes as a Markdown checklist. The smoke test does not count as coverage. Pass `--log=<file>` to report from the log of an earlier run.
