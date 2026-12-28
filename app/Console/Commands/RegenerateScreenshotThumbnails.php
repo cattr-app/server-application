@@ -8,6 +8,7 @@ use App\Models\TimeInterval;
 use Illuminate\Console\Command;
 use Storage;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Throwable;
 
 /**
  * Queues the thumbnail job again for every screenshot that has no thumbnail: the job failed, or it could not be
@@ -32,8 +33,9 @@ class RegenerateScreenshotThumbnails extends Command
         $thumbnails = array_flip(Storage::files(ScreenshotService::PARENT_FOLDER . ScreenshotService::THUMBS_FOLDER));
 
         $missing = 0;
+        $failed = 0;
         TimeInterval::withoutGlobalScopes()->withTrashed()->select('id')->lazyById()->each(
-            function (TimeInterval $interval) use ($service, $screenshots, $thumbnails, $dryRun, &$missing) {
+            function (TimeInterval $interval) use ($service, $screenshots, $thumbnails, $dryRun, &$missing, &$failed) {
                 if (!isset($screenshots[$service->getScreenshotPath($interval)])
                     || isset($thumbnails[$service->getThumbPath($interval)])
                 ) {
@@ -41,8 +43,16 @@ class RegenerateScreenshotThumbnails extends Command
                 }
 
                 $missing++;
-                if (!$dryRun) {
+                if ($dryRun) {
+                    return;
+                }
+
+                // With the sync queue the thumbnail is built inline, so one broken screenshot must not stop the scan
+                try {
                     GenerateScreenshotThumbnail::dispatch($interval->id);
+                } catch (Throwable $e) {
+                    report($e);
+                    $failed++;
                 }
             }
         );
@@ -50,9 +60,12 @@ class RegenerateScreenshotThumbnails extends Command
         $this->info(
             $dryRun
                 ? "Found $missing screenshots without a thumbnail."
-                : "Queued thumbnail generation for $missing screenshots."
+                : "Requested thumbnail generation for $missing screenshots."
         );
+        if ($failed > 0) {
+            $this->warn("Could not dispatch the job for $failed screenshots.");
+        }
 
-        return self::SUCCESS;
+        return $failed > 0 ? self::FAILURE : self::SUCCESS;
     }
 }

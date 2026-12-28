@@ -46,8 +46,8 @@ class RegenerateScreenshotThumbnailsTest extends TestCase
 
         Queue::assertPushed(GenerateScreenshotThumbnail::class, 1);
 
-        // The queued job restores the thumbnail
-        (new GenerateScreenshotThumbnail($interval->id))->handle($service);
+        // The job the command queued (not a hand-made one) restores this interval's thumbnail
+        Queue::pushed(GenerateScreenshotThumbnail::class)->first()->handle($service);
         Storage::assertExists($service->getThumbPath($interval->id));
     }
 
@@ -78,5 +78,21 @@ class RegenerateScreenshotThumbnailsTest extends TestCase
             ->assertSuccessful();
 
         Queue::assertNothingPushed();
+    }
+
+    public function test_failed_dispatch_does_not_stop_the_scan(): void
+    {
+        $service = $this->useDisk('local');
+        $first = IntervalFactory::create();
+        $second = IntervalFactory::create();
+        // The sync queue builds the thumbnail inline: the first screenshot is not an image
+        Storage::put($service->getScreenshotPath($first->id), 'not an image');
+        $this->putScreenshot($service, $second->id);
+        config(['queue.default' => 'sync']);
+
+        $this->artisan('cattr:screenshots:thumbnails')->assertFailed();
+
+        Storage::assertMissing($service->getThumbPath($first->id));
+        Storage::assertExists($service->getThumbPath($second->id));
     }
 }
