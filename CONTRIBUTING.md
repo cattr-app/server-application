@@ -234,6 +234,29 @@ The CLA and DCO serve different purposes:
 
 Contributors covered by a separate employment, contractor, or intellectual-property agreement with the project owner may be governed by that agreement instead.
 
+### Accepting the CLA
+
+In a public pull request, accept the CLA by commenting `/cla-sign <version>` as requested by the Cattr CLA Bot.
+
+Some contributions never go through a public pull request, for example a security fix prepared in a temporary private fork of a security advisory. For these, the Company designates a second mechanism under sections 1.3 and 2 of the CLA: an acceptance trailer in a commit that you author and sign.
+
+```text
+Cattr-CLA: 1 sha256:<digest of CLA.md>
+```
+
+The version and the digest must be those of the CLA in effect when the release containing the commit is built, which is normally the version in effect when the contribution is merged. The digest is the SHA-256 of [CLA.md](./CLA.md), as shown in the CLA check comment of any pull request, or computed with `sha256sum CLA.md`.
+
+The trailer counts as your acceptance only when the commit proves that it is yours:
+
+- you are the primary author of the commit;
+- the commit is signed, and GitHub shows the signature as verified. Any signature type that GitHub verifies counts (GPG, SSH or S/MIME);
+- the signature was made by your own GitHub account, not by someone else and not by GitHub itself;
+- the trailer is in the last paragraph of the commit message, with the exact format above.
+
+A commit that is rebased, amended or applied by someone else is signed by that person, so its trailer no longer counts. Co-authors accept with `/cla-sign` or with a trailer in a commit they authored and signed themselves.
+
+The commit stays in the project history, which serves as the record of your acceptance. Before a release is built, the release workflow verifies that every contributor of the commits since the previous release has accepted the CLA, in the registry or with such a trailer. A release is not built while that is not the case.
+
 ## AI-assisted contributions
 
 AI-assisted development is allowed.
