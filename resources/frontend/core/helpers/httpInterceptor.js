@@ -49,12 +49,11 @@ const responseErrorInterceptor = async error => {
     default:
       Vue.prototype.$Notify.error({
         title: 'Error',
-        message: has(error, 'response.data.error.message')
-          ? error.response.data.error.message
-          : 'Internal server error',
+        // Some endpoints answer with a plain `{ message }` instead of the error envelope.
+        message: error.response.data?.error?.message ?? error.response.data?.message ?? 'Internal server error',
         duration: 5000,
       });
-      if (isObject(error.response.data.error.fields)) {
+      if (isObject(error.response.data?.error?.fields)) {
         for (const msgArr of Object.values(error.response.data.error.fields)) {
           for (const msg of msgArr) {
             // Preserve Vue update cycles between notifications.
