@@ -16,6 +16,11 @@ use Throwable;
  *
  * The default disk (local or S3) is listed once per folder, so no request per interval is made. The files are named
  * after a hash of the interval id, hence the intervals are matched to the files by the paths they would have.
+ *
+ * Scale limit: the listings are streamed, but a 16-byte digest of every listed path is kept in memory for the whole
+ * scan (about 100 bytes per file in PHP), i.e. memory grows linearly with the number of stored screenshots. That is
+ * fine up to a few hundred thousand screenshots; a much larger storage would need a bounded strategy (a persisted
+ * "thumbnail exists" marker, or a request per interval) instead.
  */
 #[AsCommand(name: 'cattr:screenshots:thumbnails')]
 class RegenerateScreenshotThumbnails extends Command
@@ -29,15 +34,15 @@ class RegenerateScreenshotThumbnails extends Command
     {
         $dryRun = (bool)$this->option('dry-run');
 
-        $screenshots = array_flip(Storage::files(ScreenshotService::PARENT_FOLDER));
-        $thumbnails = array_flip(Storage::files(ScreenshotService::PARENT_FOLDER . ScreenshotService::THUMBS_FOLDER));
+        $screenshots = $this->listFiles(ScreenshotService::PARENT_FOLDER);
+        $thumbnails = $this->listFiles(ScreenshotService::PARENT_FOLDER . ScreenshotService::THUMBS_FOLDER);
 
         $missing = 0;
         $failed = 0;
         TimeInterval::withoutGlobalScopes()->withTrashed()->select('id')->lazyById()->each(
             function (TimeInterval $interval) use ($service, $screenshots, $thumbnails, $dryRun, &$missing, &$failed) {
-                if (!isset($screenshots[$service->getScreenshotPath($interval)])
-                    || isset($thumbnails[$service->getThumbPath($interval)])
+                if (!isset($screenshots[self::key($service->getScreenshotPath($interval))])
+                    || isset($thumbnails[self::key($service->getThumbPath($interval))])
                 ) {
                     return;
                 }
@@ -68,5 +73,27 @@ class RegenerateScreenshotThumbnails extends Command
         }
 
         return $failed > 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * Streams the files of a folder (not its subfolders) and keeps only a short digest of each path.
+     *
+     * @return array<string, true>
+     */
+    private function listFiles(string $folder): array
+    {
+        $keys = [];
+        foreach (Storage::getDriver()->listContents($folder, false) as $item) {
+            if ($item->isFile()) {
+                $keys[self::key($item->path())] = true;
+            }
+        }
+
+        return $keys;
+    }
+
+    private static function key(string $path): string
+    {
+        return hash('md5', $path, true);
     }
 }
