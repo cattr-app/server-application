@@ -1,6 +1,6 @@
 name: PR checks
 
-# Required PR checks (Dependency Review, jactionlint, Hadolint, Trivy config,
+# Required PR checks (Dependency Review, arbitre, Hadolint, Trivy config,
 # Helm chart, zizmor). No workflow-level `paths` filters on purpose: required
 # checks must report on every pull request.
 
@@ -58,8 +58,8 @@ jobs:
 
       # The correctness profile keeps syntax and script checks; zizmor
       # separately enforces the repository's security policy.
-      - name: Lint workflows with jactionlint
-        run: jactionlint --format github --shellcheck shellcheck
+      - name: Lint workflows with arbitre
+        run: arbitre --format github --shellcheck shellcheck
 
   hadolint:
     name: Hadolint
