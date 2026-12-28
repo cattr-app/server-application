@@ -633,7 +633,8 @@ jobs:
             exit 0
           fi
           pattern='^(resources/frontend/|resources/views/|tests/e2e/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|playwright\.config\.js$|webpack\.mix\.js$|vite\.config\.js$|postcss\.config\.js$|\.browserslistrc$|mise\.toml$|mise\.lock$|\.mise/|\.github/workflows/tests\.yml$)'
-          if git diff --name-only "$base" HEAD | grep -qE "$pattern"; then
+          changed="$(git diff --name-only "$base" HEAD)"
+          if grep -qE "$pattern" <<< "$changed"; then
             echo "frontend=true" >> "$GITHUB_OUTPUT"
           else
             echo "frontend=false" >> "$GITHUB_OUTPUT"
