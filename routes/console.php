@@ -4,6 +4,7 @@ use App\Console\Commands\CalculateEfficiency;
 use App\Console\Commands\CleanTmpFiles;
 use App\Console\Commands\FindSusFiles;
 use App\Console\Commands\RecreateCronTaskWorkers;
+use App\Console\Commands\RegenerateScreenshotThumbnails;
 use App\Console\Commands\RotateScreenshots;
 use App\Console\Commands\VerifyAttachments;
 use App\Jobs\ClearExpiredApps;
@@ -25,3 +26,6 @@ Schedule::command(FindSusFiles::class)->weekly()->runInBackground()->withoutOver
 // Leftovers in storage/app/tmp of the local disk (older versions never deleted some uploads there), stored archives
 // of lost offline screenshot uploads and the results of uploads finished more than 7 days ago.
 Schedule::command(CleanTmpFiles::class)->daily()->runInBackground()->withoutOverlapping();
+
+// Screenshots whose thumbnail job failed or could not be dispatched.
+Schedule::command(RegenerateScreenshotThumbnails::class)->daily()->runInBackground()->withoutOverlapping();

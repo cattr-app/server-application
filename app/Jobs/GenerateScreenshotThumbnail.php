@@ -17,6 +17,11 @@ class GenerateScreenshotThumbnail implements ShouldQueue, ShouldBeUnique
 
     public int $uniqueFor = 3600;
 
+    public int $tries = 3;
+
+    /** Seconds before the next attempt */
+    public int $backoff = 60;
+
     public function __construct(private readonly TimeInterval|int $interval)
     {
     }
