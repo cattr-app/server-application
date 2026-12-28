@@ -4,10 +4,10 @@
 # against several Kubernetes versions, and renders (and lints) that must fail.
 #
 # Needs helm and kubeconform (e.g. the alpine/k8s image). Run from the
-# repository root:  sh .helm/ci/check.sh
+# repository root:  sh deployments/helm/ci/check.sh
 set -eu
 
-chart=.helm
+chart=deployments/helm
 out="${CHECK_OUT:-$(mktemp -d)}"
 kube_versions="${KUBE_VERSIONS:-1.29.0 1.34.0}"
 gateway_api="--api-versions gateway.networking.k8s.io/v1/HTTPRoute"

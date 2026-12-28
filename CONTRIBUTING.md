@@ -292,11 +292,11 @@ The repository contains both the server-side application and the web frontend.
 | `tests/`                  | PHP, JavaScript, and browser tests                     |
 | `runtime/`                | Runtime configuration for Caddy, PHP, and cron         |
 | `init/`                   | Container entrypoint and Pebble service configuration  |
-| `Dockerfile`              | Frontend, backend, and production image build stages   |
+| `build/Containerfile`     | Frontend, backend, and production image build stages   |
 | `mise.toml`, `mise.lock`  | Development tools, tasks, and locked tool versions     |
 | `mise.container.toml`     | Additional tools packaged into the runtime image       |
 | `.github/workflows/`      | GitHub Actions workflows                               |
-| `.helm/`                  | Helm deployment files                                  |
+| `deployments/`           | Compose configuration and Helm chart                   |
 
 The production application is distributed as a single container containing the backend, compiled frontend, Caddy, Laravel Octane, queue worker, Laravel Reverb, and scheduled jobs.
 
@@ -784,11 +784,11 @@ deploy and update the build inputs.
 
 The backend stage runs Composer and generates an optimized autoloader. The
 frontend stage installs from the frozen pnpm lockfile and bundles registered
-external frontend modules as separate lazy chunks. Build with the standard
-Dockerfile once the manifests and lockfiles include your modules.
+external frontend modules as separate lazy chunks. Build with
+`build/Containerfile` once the manifests and lockfiles include your modules.
 
 ```bash
-podman build -t cattr-server-modules .
+podman build -f build/Containerfile -t cattr-server-modules .
 ```
 
 Then enable the modules in the container environment (for every role that runs the backend:
@@ -810,8 +810,9 @@ when its frontend flag is `true`.
 
 ## Container architecture
 
-The [Dockerfile](./Dockerfile) starts from a Debian-based mise image and uses
-separate stages for frontend assets, backend dependencies, and runtime tools.
+The [Containerfile](./build/Containerfile) starts from a Debian-based mise image
+and uses separate stages for frontend assets, backend dependencies, and runtime
+tools.
 It assembles the production image on Alpine using the static PHP binary and
 the Caddy, Pebble, and supercronic executables. The latter three are pinned in
 `mise.container.toml` and `mise.container.lock`.
@@ -819,7 +820,7 @@ the Caddy, Pebble, and supercronic executables. The latter three are pinned in
 Build the application image locally with Podman on Linux `amd64`.
 
 ```bash
-podman build -t cattr-server .
+podman build -f build/Containerfile -t cattr-server .
 ```
 
 The final image runs as UID/GID `10000` and uses `/opt/cattr/app` as its working
@@ -846,7 +847,7 @@ the initial seeder, and creates the administrator account when required. Split
 deployments can use roles such as `web`, `queue`, `scheduler`, `migrate`, and
 `provision`.
 
-Test changes to `runtime/`, `init/`, the Dockerfile, or runtime tool pins
+Test changes to `runtime/`, `init/`, `build/Containerfile`, or runtime tool pins
 with a production-style container build.
 
 Operational endpoints include:
@@ -879,17 +880,20 @@ and its referenced server image before publishing to
 
 ## Docker Compose
 
-`docker-compose.yml` is a standalone local container setup. It builds the
-application image from the current `Dockerfile`, starts Percona Server for
+`deployments/compose.yml` is a standalone local container setup. It builds the
+application image from `build/Containerfile`, starts Percona Server for
 MySQL, and waits for the database health check before starting Cattr.
 It does not require a pre-created external network.
 
-Create `.env` from the example if needed. If you reuse a native development
+Create `.env` in the repository root from the example if needed. If you reuse a native development
 configuration, set `DB_HOST=db` and use the database credentials declared in
-`docker-compose.yml`. Then build and start the stack with Podman Compose.
+`deployments/compose.yml`. Build and start the stack from the repository root.
+
+The default Compose project name is `cattr`. To reuse a stack created under a
+different project name, pass `-p <previous-project-name>` to each command.
 
 ```bash
-podman-compose up -d --build
+podman-compose -f deployments/compose.yml up -d --build
 ```
 
 The application is available on `http://127.0.0.1:8080`. The database is
@@ -900,12 +904,12 @@ the separate `database` volume.
 Useful commands:
 
 ```bash
-podman-compose logs -f app
-podman-compose ps
-podman-compose down
+podman-compose -f deployments/compose.yml logs -f app
+podman-compose -f deployments/compose.yml ps
+podman-compose -f deployments/compose.yml down
 ```
 
-`down` preserves named volumes. Use `podman-compose down -v` only when a clean
+`down` preserves named volumes. Add `-v` to `down` only when a clean
 database and empty Laravel storage volume are intentionally required.
 
 The container runs as UID/GID `10000`. Its entrypoint creates the writable

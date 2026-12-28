@@ -1,17 +1,20 @@
 version: '3.9'
+name: cattr
 
-# Before starting Compose, copy the example environment file:
+# Copy the example environment file from the repository root:
 # cp .env.example .env
 services:
   app:
-    build: .
+    build:
+      context: ..
+      dockerfile: build/Containerfile
     depends_on:
       db:
         condition: service_healthy
     volumes:
       - backend_storage:/opt/cattr/app/storage
     env_file:
-      - .env
+      - ../.env
     ports:
       - '8080:8080'
 

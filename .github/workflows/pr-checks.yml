@@ -79,8 +79,8 @@ jobs:
           mise_env: lint
           install_args: --locked
 
-      - name: Lint Dockerfile
-        run: hadolint Dockerfile
+      - name: Lint Containerfile
+        run: hadolint build/Containerfile
 
   trivy-config:
     name: Trivy config
@@ -99,7 +99,7 @@ jobs:
       # affected release and patched for all published trivy advisories
       # (latest fix: 0.72.0); the digest is immutable regardless of tags.
       #
-      # Misconfiguration scanning only (Dockerfile, Helm chart, other IaC).
+      # Misconfiguration scanning only (Containerfile, Helm chart, other IaC).
       # Vulnerabilities are covered by Dependency Review / Dependabot and
       # secrets by GitHub secret scanning; see issue #339.
       #
@@ -139,7 +139,7 @@ jobs:
           install_args: --locked
 
       - name: Lint, render and validate
-        run: sh .helm/ci/check.sh
+        run: sh deployments/helm/ci/check.sh
 
   helm-release-tags:
     name: Helm release metadata
@@ -152,7 +152,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Validate Helm tags and chart metadata
-        run: bash .helm/ci/test-release-metadata.sh
+        run: bash deployments/helm/ci/test-release-metadata.sh
 
   zizmor:
     name: zizmor

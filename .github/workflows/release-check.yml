@@ -11,7 +11,7 @@ on:
       - 'tests/ci/release-tags.sh'
       - '.github/actions/build-image/**'
       - '.github/actions/check-image/**'
-      - 'Dockerfile'
+      - 'build/Containerfile'
   push:
     branches:
       - main
@@ -24,7 +24,7 @@ on:
       - 'tests/ci/release-tags.sh'
       - '.github/actions/build-image/**'
       - '.github/actions/check-image/**'
-      - 'Dockerfile'
+      - 'build/Containerfile'
 
 permissions:
   contents: read

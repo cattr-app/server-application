@@ -16,7 +16,7 @@ if [[ ! "$tag" =~ ^helm/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-${id
 fi
 chart_version="${tag#helm/v}"
 
-chart_name="$(sed -n 's/^name:[[:space:]]*//p' .helm/Chart.yaml | head -1)"
+chart_name="$(sed -n 's/^name:[[:space:]]*//p' deployments/helm/Chart.yaml | head -1)"
 [[ "$chart_name" == "server" ]] || {
   echo "::error::Unexpected chart name: $chart_name" >&2
   exit 1

@@ -13,6 +13,6 @@ misconfigurations:
   # choice, not a misconfiguration. Images are pinned by tag (optional digest).
   - id: KSV-0125
     paths:
-      - .helm/templates/deployment.yaml
-      - .helm/templates/mysql-deployment.yaml
+      - deployments/helm/templates/deployment.yaml
+      - deployments/helm/templates/mysql-deployment.yaml
     statement: Registry not in Trivy's trusted list (policy, not a defect)

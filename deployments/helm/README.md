@@ -397,7 +397,7 @@ oras push ghcr.io/cattr-app/helm/server:artifacthub.io \
 
 ## Development
 
-`sh .helm/ci/check.sh` (needs `helm` 3.14+/4 and `kubeconform`, e.g. in the
+`sh deployments/helm/ci/check.sh` (needs `helm` 3.14+/4 and `kubeconform`, e.g. in the
 `alpine/k8s` image) lints and renders every `ci/*-values.yaml`, checks that
 renders are deterministic, validates with kubeconform for Kubernetes 1.29 and
 1.34 and checks the renders that must fail. CI runs it in the "Helm chart"

@@ -41,8 +41,8 @@ jobs:
       - name: Install demo chart without --wait (setup runs post-install)
         run: |
           set -euo pipefail
-          helm install cattr ./.helm --namespace cattr --create-namespace \
-            -f .helm/ci/demo-mysql-values.yaml --set-string image.tag=ci --set-string image.pullPolicy=Never --timeout 15m
+          helm install cattr ./deployments/helm --namespace cattr --create-namespace \
+            -f deployments/helm/ci/demo-mysql-values.yaml --set-string image.tag=ci --set-string image.pullPolicy=Never --timeout 15m
           kubectl -n cattr rollout status deployment/cattr-mysql --timeout=10m
           kubectl -n cattr wait --for=condition=complete job/cattr-setup --timeout=10m
           kubectl -n cattr rollout status deployment/cattr --timeout=10m

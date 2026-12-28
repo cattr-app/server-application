@@ -10,5 +10,5 @@
   "endOfLine": "lf",
   "vueIndentScriptAndStyle": true,
   "sortPackageJson": false,
-  "ignorePatterns": ["resources/frontend/generated/**", ".helm/templates/**"]
+  "ignorePatterns": ["resources/frontend/generated/**", "deployments/helm/templates/**"]
 }

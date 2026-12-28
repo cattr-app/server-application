@@ -39,7 +39,7 @@ runs:
       uses: redhat-actions/buildah-build@719e3c40d8af9790c23eca13f7daa339f2867034 # v3.1.0
       with:
         context: .
-        containerfiles: ./Dockerfile
+        containerfiles: ./build/Containerfile
         image: server
         tags: ${{ inputs.tags }}
         arch: amd64

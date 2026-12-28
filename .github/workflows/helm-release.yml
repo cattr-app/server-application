@@ -48,7 +48,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          bash .helm/ci/release-metadata.sh "$RELEASE_TAG"
+          bash deployments/helm/ci/release-metadata.sh "$RELEASE_TAG"
           git fetch --no-tags origin main
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
             echo "::error::Helm releases must point to commits reachable from main"
@@ -56,7 +56,7 @@ jobs:
           }
 
       - name: Lint and validate chart
-        run: sh .helm/ci/check.sh
+        run: sh deployments/helm/ci/check.sh
 
       # A re-run of a failed release reuses the archive packaged by the first attempt:
       # a fresh `helm package` is not byte-identical (it records timestamps), so it could
@@ -99,9 +99,9 @@ jobs:
           set -euo pipefail
           version="$VERSION"
           # Chart.yaml holds the 0.0.0 placeholder; keep the Artifact Hub image tag in sync.
-          sed -i "s|ghcr.io/cattr-app/server:0.0.0|ghcr.io/cattr-app/server:$APP_VERSION|" .helm/Chart.yaml
+          sed -i "s|ghcr.io/cattr-app/server:0.0.0|ghcr.io/cattr-app/server:$APP_VERSION|" deployments/helm/Chart.yaml
           mkdir -p dist
-          helm package .helm --version "$version" --app-version "$APP_VERSION" --destination dist
+          helm package deployments/helm --version "$version" --app-version "$APP_VERSION" --destination dist
           test -f "dist/server-$version.tgz"
           sha256sum "dist/server-$version.tgz" | tee dist/SHA256SUMS
 

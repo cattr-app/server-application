@@ -1,6 +1,6 @@
 name: Container
 
-# Build the checked-out Dockerfile in OCI format. PRs may read, but never
+# Build the checked-out Containerfile in OCI format. PRs may read, but never
 # publish, shared intermediate images. Trusted main builds warm the cache.
 on:
   pull_request:

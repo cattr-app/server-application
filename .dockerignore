@@ -56,7 +56,7 @@ composer.phar
 /public/workbox*
 
 .git
-Dockerfile
+/build/Containerfile
 
 erd.svg
 
