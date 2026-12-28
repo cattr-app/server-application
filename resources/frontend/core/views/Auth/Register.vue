@@ -125,6 +125,9 @@
         </div>
       </div>
     </div>
+    <div v-else-if="errorMessage" class="container">
+      <at-alert type="error" class="alert" :message="errorMessage" />
+    </div>
   </div>
   <!-- /.content-wrapper -->
 </template>
@@ -166,9 +169,11 @@
           const { data } = await axios.get(`/auth/register/${this.token}`);
           this.email = data.data.email;
           this.isTokenValid = true;
-        } catch ({ response }) {
-          if (response?.status === 404) {
+        } catch (error) {
+          if (error.response?.status === 404) {
             this.$router.replace({ name: 'not-found' });
+          } else {
+            this.showError(error);
           }
         }
       },
@@ -186,11 +191,19 @@
           await axios.post(`auth/register/${this.token}`, data);
 
           this.isRegisterSuccess = true;
-        } catch ({ response }) {
-          this.errorMessage = response?.data?.error?.message ?? response?.data?.message ?? null;
+        } catch (error) {
+          this.showError(error);
         } finally {
           this.isLoading = false;
         }
+      },
+      showError(error) {
+        if (axios.isCancel(error)) {
+          return;
+        }
+
+        const data = error.response?.data;
+        this.errorMessage = data?.error?.message || data?.message || this.$t('message.api_error');
       },
     },
   };

@@ -7,6 +7,7 @@ import { ADMIN } from '../support/constants.js';
 const USER_ROLE = 2;
 const PASSWORD = 'invited-password';
 const INVALID_KEY_MESSAGE = 'The specified key has expired or does not exist';
+const FALLBACK_MESSAGE = 'Looks like we have temporal problems';
 
 // The invitee has no session; the admin API client logs in on its own.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -83,4 +84,32 @@ test('the form explains that the invitation is gone by the time it is submitted'
   await page.getByRole('button', { name: 'Create account' }).click();
 
   await expect(page.locator('.at-alert')).toContainText(INVALID_KEY_MESSAGE);
+});
+
+// The HTTP interceptor shows no notification for these failures, so the page itself has to.
+for (const { name, respond } of [
+  { name: 'no response', respond: route => route.abort('connectionfailed') },
+  { name: '401', respond: route => route.fulfill({ status: 401, json: {} }) },
+  { name: '503', respond: route => route.fulfill({ status: 503, json: {} }) },
+]) {
+  test(`a failed check of the key shows an error: ${name}`, async ({ page, consoleGuard }) => {
+    consoleGuard.expect(/Failed to load resource/);
+    await page.route('**/api/auth/register/*', respond);
+    await page.goto('/auth/register?token=00000000-0000-4000-8000-000000000000');
+
+    await expect(page.locator('.at-alert')).toContainText(FALLBACK_MESSAGE);
+  });
+}
+
+test('a submit without a response shows an error', async ({ page, consoleGuard }) => {
+  consoleGuard.expect(/Failed to load resource/);
+  const { key } = await invite();
+  await page.goto(`/auth/register?token=${key}`);
+  await expect(page.locator('input[name="login"]')).toHaveValue(email);
+  await fillForm(page);
+
+  await page.route('**/api/auth/register/*', route => route.abort('connectionfailed'));
+  await page.getByRole('button', { name: 'Create account' }).click();
+
+  await expect(page.locator('.at-alert')).toContainText(FALLBACK_MESSAGE);
 });
