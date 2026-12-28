@@ -111,4 +111,16 @@ class RegenerateScreenshotThumbnailsTest extends TestCase
 
         Queue::assertNothingPushed();
     }
+
+    public function test_job_skips_an_interval_deleted_after_it_was_queued(): void
+    {
+        $service = $this->useDisk('local');
+        $interval = IntervalFactory::create();
+        $this->putScreenshot($service, $interval->id);
+        TimeInterval::whereKey($interval->id)->delete();
+
+        (new GenerateScreenshotThumbnail($interval->id))->handle($service);
+
+        Storage::assertMissing($service->getThumbPath($interval->id));
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Contracts\ScreenshotService;
 use App\Models\TimeInterval;
+use App\Scopes\TimeIntervalAccessScope;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -31,6 +32,13 @@ class GenerateScreenshotThumbnail implements ShouldQueue, ShouldBeUnique
 
     public function handle(ScreenshotService $screenshotService): void
     {
+        // The interval may have been deleted since the job was queued (e.g. with its task, which keeps the files):
+        // a thumbnail must not be created for it. Intervals are saved before the job is dispatched.
+        $id = $this->uniqueId();
+        if (!TimeInterval::withoutGlobalScope(TimeIntervalAccessScope::class)->whereKey($id)->exists()) {
+            return;
+        }
+
         $screenshotService->createThumbnail($this->interval);
     }
 
