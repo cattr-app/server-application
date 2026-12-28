@@ -13,4 +13,4 @@ rules:
 # Redoc options. They must live under the top-level `openapi:` key (`theme.openapi` is ignored by CLI 2.x).
 openapi:
   hideDownloadButton: false
-  htmlTemplate: docs/api/template.hbs
+  htmlTemplate: docs/api/template.html
