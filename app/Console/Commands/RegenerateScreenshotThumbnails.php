@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Contracts\ScreenshotService;
 use App\Jobs\GenerateScreenshotThumbnail;
 use App\Models\TimeInterval;
+use App\Scopes\TimeIntervalAccessScope;
 use Illuminate\Console\Command;
 use Storage;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -44,7 +45,7 @@ class RegenerateScreenshotThumbnails extends Command
 
         $missing = 0;
         $failed = 0;
-        TimeInterval::withoutGlobalScopes()->select('id')->lazyById()->each(
+        TimeInterval::withoutGlobalScope(TimeIntervalAccessScope::class)->select('id')->lazyById()->each(
             function (TimeInterval $interval) use ($service, $screenshots, $thumbnails, $dryRun, &$missing, &$failed) {
                 if (!isset($screenshots[self::key($service->getScreenshotPath($interval))])
                     || isset($thumbnails[self::key($service->getThumbPath($interval))])

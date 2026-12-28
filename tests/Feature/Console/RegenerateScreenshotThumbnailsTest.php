@@ -4,6 +4,7 @@ namespace Tests\Feature\Console;
 
 use App\Contracts\ScreenshotService;
 use App\Jobs\GenerateScreenshotThumbnail;
+use App\Models\TimeInterval;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -102,7 +103,8 @@ class RegenerateScreenshotThumbnailsTest extends TestCase
         $service = $this->useDisk('local');
         $interval = IntervalFactory::create();
         $this->putScreenshot($service, $interval->id);
-        $interval->delete();
+        // As Task::boot() does: a bulk delete, which skips the model events that remove the files
+        TimeInterval::whereKey($interval->id)->delete();
         Queue::fake();
 
         $this->artisan('cattr:screenshots:thumbnails')->assertSuccessful();
