@@ -1,7 +1,7 @@
 #:schema https://mise.jdx.dev/schema/mise.json
 
 [tools]
-helm = "3.19.0"
-kubeconform = "0.6.7"
-yq = "4.44.3"
+helm = "4.3.3"
+kubeconform = "0.8.0"
+yq = "4.55.1"
 crane = "0.22.1"
