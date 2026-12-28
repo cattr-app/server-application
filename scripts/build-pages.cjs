@@ -37,7 +37,7 @@ pnpm([
   path.join(output, 'api', 'index.html'),
   '--title',
   'Cattr API',
-  '--disableGoogleFont',
+  '--inlineBundle',
 ]);
 fs.copyFileSync(spec, path.join(output, 'api', 'openapi.json'));
 fs.copyFileSync(path.join(root, 'docs', 'api', 'logo.svg'), path.join(output, 'api', 'logo.svg'));
