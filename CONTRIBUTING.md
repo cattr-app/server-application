@@ -6,7 +6,7 @@ This guide describes both the technical development workflow and the rules used 
 
 The repository contains the Laravel backend, Vue frontend, module system, production container configuration, and release pipeline.
 
-For frontend and backend extension APIs, see the [developer guides](./docs/developer/README.md). The generated [HTTP API reference](https://docs.cattr.app/api/) is published separately.
+For frontend and backend extension APIs, see the [developer guides](./docs/developer/README.md). The generated [HTTP API reference](https://cattr-app.github.io/server-application/api/) is published separately.
 
 For general questions and ideas, use [GitHub Discussions](https://github.com/orgs/cattr-app/discussions). For bugs and actionable feature requests, use [GitHub Issues](https://github.com/cattr-app/server-application/issues).
 
@@ -150,18 +150,17 @@ final fix
 
 Prefer amending or reorganizing local commits before publishing them when doing so does not rewrite already shared and reviewed history.
 
-### Optional local commit validation
+### Optional local Git hooks
 
-Developers who use [mise](https://mise.jdx.dev/) can enable the
-[hk](https://hk.jdx.dev/) `commit-msg` hook:
+Install the project's [hk](https://hk.jdx.dev/) hooks through [mise](https://mise.jdx.dev/).
 
 ```bash
 mise run setup-hooks
 ```
 
-The hook validates Conventional Commit messages using `hk.pkl`. Mise manages
-the hk version through `mise.toml`. Local hooks are optional and are not
-required to contribute.
+The `commit-msg` hook validates Conventional Commit messages. The `pre-commit`
+hook checks staged files and can apply fixes to them. Both hooks are configured
+in `hk.pkl`.
 
 ## Commit sign-off
 
@@ -290,38 +289,30 @@ The repository contains both the server-side application and the web frontend.
 | `routes/console.php`      | Artisan commands and scheduled tasks                   |
 | `resources/frontend/`     | Vue frontend application                               |
 | `modules/`                | Backend modules                                        |
-| `tests/`                  | Backend unit and feature tests                         |
+| `tests/`                  | PHP, JavaScript, and browser tests                     |
 | `runtime/`                | Runtime configuration for Caddy, PHP, and cron         |
 | `init/`                   | Container entrypoint and Pebble service configuration  |
-| `build/base/`             | apko definitions for runtime and builder images        |
-| `build/packages/`         | Melange package definitions                            |
+| `Dockerfile`              | Frontend, backend, and production image build stages   |
+| `mise.toml`, `mise.lock`  | Development tools, tasks, and locked tool versions     |
+| `mise.container.toml`     | Additional tools packaged into the runtime image       |
 | `.github/workflows/`      | GitHub Actions workflows                               |
 | `.helm/`                  | Helm deployment files                                  |
 
 The production application is distributed as a single container containing the backend, compiled frontend, Caddy, Laravel Octane, queue worker, Laravel Reverb, and scheduled jobs.
 
-The production build is Wolfi-based: the builder uses Node.js 24 and the pnpm
-version declared in `package.json`; the runtime uses PHP 8.3, Caddy, Pebble,
-Laravel Octane, and Laravel Reverb.
+The build stages use a Debian-based mise image. The final image uses Alpine
+with PHP 8.3, Caddy, Pebble, and supercronic.
 
 ## Development requirements
 
-Use the versions declared by the repository whenever possible.
+Use mise to install the pinned PHP, Node.js, pnpm, and linting tools declared in
+[`mise.toml`](./mise.toml) and [`mise.lock`](./mise.lock). The project requires
+mise 2026.12.6 or newer, Composer 2.x, and a MySQL-compatible database. CI tests
+against MySQL 8.4.
 
-| Dependency | Version source                     |
-| ---------- | ---------------------------------- |
-| PHP        | `.php-version`, `composer.json`    |
-| Laravel    | `composer.json`                    |
-| Node.js    | `.nvmrc`                           |
-| pnpm       | `packageManager` in `package.json` |
-| Composer   | Composer 2.x                       |
-| Database   | MySQL-compatible database          |
-
-Mise is an optional way to install Node.js and pnpm using these version
-declarations. PHP is intentionally not managed by this repository's
-`mise.toml`; use a PHP version manager or a container-based environment.
-
-The PHP installation must provide the extensions required by `composer.json`, including GD, JSON, OpenSSL, PDO, and ZIP. When using MySQL locally, the corresponding PDO MySQL driver is also required.
+If you supply your own PHP installation, it must provide the extensions required
+by `composer.json`, including GD, Intl, JSON, OpenSSL, PDO, and ZIP, plus the
+PDO MySQL driver.
 
 ## Getting started
 
@@ -338,40 +329,27 @@ Create your local environment file:
 cp .env.example .env
 ```
 
-Install backend dependencies:
+Install the project's locked tool versions. The commands below assume mise is
+active in your shell. You can also use `mise exec -- <command>` for individual
+commands.
+
+```bash
+mise trust
+mise install --locked
+```
+
+Install dependencies and generate the application key.
 
 ```bash
 composer install
-```
-
-Generate the application key:
-
-```bash
-php artisan key:generate
-```
-
-Install Node.js, pnpm, and frontend dependencies with mise, if you use it:
-
-```bash
-mise install
 pnpm install --frozen-lockfile
-```
-
-Mise reads Node.js from `.nvmrc` and pnpm from the `packageManager` field
-in `package.json`.
-
-Other Node.js version managers remain supported. For example, with nvm
-and Corepack:
-
-```bash
-nvm use
-corepack enable
-pnpm install --frozen-lockfile
+mise run bootstrap:key
 ```
 
 ## Database setup
 
-Configure the database connection in `.env`.
+Configure the database connection in `.env`. Set `APP_URL=http://127.0.0.1:8000`
+when using the local development server at its default address.
 
 A typical local MySQL configuration is:
 
@@ -389,7 +367,7 @@ Create the database before applying migrations.
 Initialize the schema and required application data:
 
 ```bash
-php artisan migrate --seed --seeder=InitialSeeder
+mise run bootstrap:db
 ```
 
 The initial seeder is required for a working Cattr installation.
@@ -489,15 +467,15 @@ Create a production frontend build:
 pnpm prod
 ```
 
-Run frontend validation:
+Run the same lint and formatting checks used by the frontend job in CI.
 
 ```bash
-pnpm lint
+hk check --all
 ```
 
-Frontend formatting is defined by `prettier.config.js`.
-
-ESLint configuration is defined by `eslint.config.js` (ESLint flat config).
+Use `hk check --all --step eslint` to run ESLint on Vue files under
+`resources/frontend/`. For a check or auto-fix scoped to files you changed,
+pass their paths to `hk check` or `hk fix`.
 
 The frontend currently uses Vue 2.7, Vue Router 3, Vuex 3, Laravel Mix, and Webpack 5.
 
@@ -516,16 +494,10 @@ php artisan
 Generate Laravel IDE helpers:
 
 ```bash
-composer dumphelpers
+mise run bootstrap:helpers
 ```
 
-Generate the database entity-relationship diagram:
-
-```bash
-composer dumperd
-```
-
-Generated IDE helper files and `erd.svg` should not be committed.
+Keep generated IDE helper files out of contributions.
 
 When modifying the database schema, create a new migration instead of modifying migrations that may already have shipped.
 
@@ -545,49 +517,65 @@ directly: Laravel's console test helper `$this->artisan()` (`PendingCommand`) ne
 for output expectations, and `$this->mock()` / `$this->partialMock()` / `$this->spy()`
 helpers depend on it as well.
 
-Create a testing environment:
+Create a testing environment from the example if you are setting it up for the
+first time.
 
 ```bash
 cp .env.testing.example .env.testing
 ```
 
-Configure a separate testing database.
-
-The example configuration uses:
+Create a separate testing database, then configure its connection in
+`.env.testing`. The example uses the database name below.
 
 ```dotenv
 DB_DATABASE=cattr_tests
 ```
 
-Generate a testing application key if necessary:
+For the PHP test commands below, use a shell that has not exported the
+development application's `.env` variables. Mise activation can export them,
+and exported values take precedence over `.env.testing` in Laravel. The
+`--no-env` flag keeps mise from loading the development environment while
+selecting the project's PHP.
+
+Generate a key and initialize the testing database.
 
 ```bash
-php artisan key:generate --env=testing
+mise --no-env exec -- php artisan key:generate --env=testing
+mise --no-env exec -- php artisan migrate --env=testing
+mise --no-env exec -- php artisan db:seed --env=testing --class=InitialSeeder
 ```
 
 Run all backend tests:
 
 ```bash
-vendor/bin/phpunit
+mise --no-env exec -- vendor/bin/phpunit
 ```
 
 Run unit tests:
 
 ```bash
-vendor/bin/phpunit --testsuite Unit
+mise --no-env exec -- vendor/bin/phpunit --testsuite Unit
 ```
 
 Run feature tests:
 
 ```bash
-vendor/bin/phpunit --testsuite Feature
+mise --no-env exec -- vendor/bin/phpunit --testsuite Feature
 ```
 
-Coverage requires Xdebug with coverage mode enabled.
+Local coverage requires PCOV or Xdebug with coverage mode enabled. CI generates
+advisory coverage reports in a separate job using PCOV.
+
+Run the JavaScript tests in `tests/js/` with `pnpm test`. For Playwright smoke,
+journey, and visual tests, use the matching Playwright container and seeded
+application described in the [browser test guide](./tests/e2e/README.md).
 
 ### Test types
 
 Most application logic lives in controllers, policies, Eloquent queries and observers, so feature tests are the default. Unit tests are used narrowly.
+
+Some existing tests in the `Unit` suite use the Laravel test case and need
+the testing database. Use the table below to choose a suite for new tests.
 
 | Type                    | What it covers                                                                                                                                                  | How to recognise it                                                                  |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -613,16 +601,10 @@ Every backend bug fix comes with a test of the matching type that reproduces the
 The smoke test only catches crashes. To list the routes that no feature test calls, run:
 
 ```bash
-mise run route-coverage
+mise --no-env run route-coverage
 ```
 
 It runs the Feature suite with `ROUTE_COVERAGE_LOG` set, so that `tests/TestCase.php` records every matched route, and prints the remaining routes as a Markdown checklist. The smoke test does not count as coverage. Pass `--log=<file>` to report from the log of an earlier run.
-
-Run frontend validation with:
-
-```bash
-pnpm lint
-```
 
 Before submitting a contribution, run the tests and validation relevant to the changed code.
 
@@ -632,20 +614,12 @@ Follow the style of the surrounding code.
 
 Basic editor settings are defined in `.editorconfig`.
 
-Frontend JavaScript and Vue code is validated by ESLint and Prettier.
+The hk configuration runs ESLint for Vue files, Oxlint for JavaScript and
+TypeScript, and Oxfmt for formatting. See [`eslint.config.js`](./eslint.config.js),
+[`.oxlintrc.json`](./.oxlintrc.json), and [`.oxfmtrc.json`](./.oxfmtrc.json).
 
-The current Prettier configuration uses:
-
-```text
-Print width:     120
-Indentation:     4 spaces
-Quotes:          single
-Semicolons:      enabled
-Line endings:    LF
-Trailing commas: enabled
-```
-
-PHP code should follow the existing project style.
+PHP code should follow the existing project style. Run `vendor/bin/phpcs -n`
+to check for errors using [`phpcs.xml`](./phpcs.xml).
 
 Avoid unrelated formatting changes in functional pull requests.
 
@@ -798,63 +772,23 @@ Then set `MODULE_FRONTEND_<FLAG_NAME>_ENABLED=true` and rebuild the assets (`pnp
 
 ### Building an image with modules
 
-The official `Dockerfile` installs dependencies only from the repository's own `composer.json`,
-`package.json` and lockfiles, and bundles only the frontend packages registered in
-`resources/frontend/etc/modules.config.json`. The published `ghcr.io/cattr-app/server-application`
-image therefore contains exactly the modules declared there; for those, setting
-`MODULE_*_ENABLED=true` is enough. A module that is not declared in the repository is not in the
-image, and its flag has nothing to enable. To ship your own modules, build your own image from a
-checkout of the release you deploy.
+The published `ghcr.io/cattr-app/server` image bundles the modules declared in
+`composer.json`, `package.json`, and `resources/frontend/etc/modules.config.json`.
+To include your own modules, start from a checkout of the Cattr release you
+deploy and update the build inputs.
 
-Copy the official `Dockerfile` (for example to `Dockerfile.modules`) and add one step to the
-builder stage, right after `COPY --chown=10000:10000 . /opt/cattr/app` and before the
-`composer install` step:
+- Add backend packages to `composer.json` and `composer.lock` with `composer require`.
+- Add frontend packages to `package.json` and `pnpm-lock.yaml` with `pnpm add`,
+  then register them in `resources/frontend/etc/modules.config.json`. Use the
+  package's `ModuleConfig.moduleName` as its key.
 
-```dockerfile
-# Space-separated lists; leave a list empty to skip that side.
-# Example: --build-arg COMPOSER_MODULES="acme/cattr-reports-module"
-ARG COMPOSER_MODULES=""
-# Entries are <ModuleConfig.moduleName>=<npm package>.
-# Example: --build-arg FRONTEND_MODULES="Acme_Reports=@acme/cattr-reports"
-ARG FRONTEND_MODULES=""
-
-RUN set -eux; \
-    if [ -n "${COMPOSER_MODULES}" ]; then \
-        composer require --no-interaction --no-install ${COMPOSER_MODULES}; \
-    fi; \
-    for entry in ${FRONTEND_MODULES}; do \
-        name="${entry%%=*}"; package="${entry#*=}"; \
-        pnpm add --lockfile-only "${package}"; \
-        node -e ' \
-            const fs = require("fs"); \
-            const file = "resources/frontend/etc/modules.config.json"; \
-            const config = JSON.parse(fs.readFileSync(file, "utf8")); \
-            config[process.argv[1]] = { type: "package", ref: process.argv[2] }; \
-            fs.writeFileSync(file, JSON.stringify(config, null, 4) + "\n"); \
-        ' "${name}" "${package}"; \
-    done
-```
-
-The step only changes the manifests, lockfiles and `modules.config.json`; the unchanged
-`composer install`, `pnpm install --frozen-lockfile` and `pnpm prod` steps that follow then
-install the modules and bundle each frontend module as its own lazy chunk:
-
-- `composer require --no-install` adds the backend package (a Composer package of type
-  `laravel-module`) to `composer.json` and `composer.lock` without installing it, so the
-  following `composer install` and optimized autoloader include it;
-- `pnpm add --lockfile-only` adds the frontend package to `package.json` and `pnpm-lock.yaml`,
-  so `pnpm install --frozen-lockfile` still passes;
-- the key written to `resources/frontend/etc/modules.config.json` must equal the package's
-  `ModuleConfig.moduleName`, otherwise the frontend derives a different flag name and never
-  loads the chunk.
-
-Build the image with your module lists:
+The backend stage runs Composer and generates an optimized autoloader. The
+frontend stage installs from the frozen pnpm lockfile and bundles registered
+external frontend modules as separate lazy chunks. Build with the standard
+Dockerfile once the manifests and lockfiles include your modules.
 
 ```bash
-podman build -f Dockerfile.modules \
-    --build-arg COMPOSER_MODULES="<vendor>/<module>" \
-    --build-arg FRONTEND_MODULES="<ModuleConfig.moduleName>=<npm package>" \
-    -t cattr-server-modules .
+podman build -t cattr-server-modules .
 ```
 
 Then enable the modules in the container environment (for every role that runs the backend:
@@ -876,39 +810,22 @@ when its frontend flag is `true`.
 
 ## Container architecture
 
-The application image is built in separate builder and runtime stages.
+The [Dockerfile](./Dockerfile) starts from a Debian-based mise image and uses
+separate stages for frontend assets, backend dependencies, and runtime tools.
+It assembles the production image on Alpine using the static PHP binary and
+the Caddy, Pebble, and supercronic executables. The latter three are pinned in
+`mise.container.toml` and `mise.container.lock`.
 
-The builder image contains the tools required to install dependencies and compile the application.
-
-The runtime image contains only the packages required to operate Cattr.
-
-The Dockerfile uses:
-
-```text
-ghcr.io/cattr-app/server-runtime:builder-latest
-ghcr.io/cattr-app/server-runtime:runtime-latest
-```
-
-A local application image can be built with Podman:
+Build the application image locally with Podman on Linux `amd64`.
 
 ```bash
 podman build -t cattr-server .
 ```
 
-The final image runs as UID/GID `10000`, uses `/opt/cattr/app` as its working
-directory, and stores mutable Laravel data under `/opt/cattr/app/storage`.
-The image exposes Caddy on `8080`, Reverb on `8081`, and Octane on `8090`.
-
-The base images can be overridden with:
-
-```text
-BUILDER_BASE_IMAGE
-BUILDER_BASE_IMAGE_TAG
-RUNTIME_BASE_IMAGE
-RUNTIME_BASE_IMAGE_TAG
-```
-
-Production images currently target Linux `amd64`.
+The final image runs as UID/GID `10000` and uses `/opt/cattr/app` as its working
+directory. Laravel writes to `/opt/cattr/app/storage` and
+`/opt/cattr/app/bootstrap/cache`. The image exposes Caddy on `8080`, Reverb on
+`8081`, and Octane on `8090`.
 
 ## Runtime services
 
@@ -924,11 +841,13 @@ Laravel Reverb
 supercronic
 ```
 
-Startup also prepares application state, applies migrations and the initial seeder, and creates the administrator account when required.
+The default `all` role also prepares application state, applies migrations and
+the initial seeder, and creates the administrator account when required. Split
+deployments can use roles such as `web`, `queue`, `scheduler`, `migrate`, and
+`provision`.
 
-Changes to `runtime/`, `init/`, `Dockerfile`, or the base-image definitions should
-therefore be tested using a production-style container build rather than only
-`php artisan serve`.
+Test changes to `runtime/`, `init/`, the Dockerfile, or runtime tool pins
+with a production-style container build.
 
 Operational endpoints include:
 
@@ -938,75 +857,36 @@ GET /actuator/health/readiness
 GET /actuator/prometheus
 ```
 
-## Base images
-
-Runtime and builder base images are defined with apko:
-
-```text
-build/base/runtime/apko.yaml
-build/base/builder/apko.yaml
-```
-
-The Wolfi builder image contains Composer, PHP 8.3 builder extensions, Node.js 24,
-Git, OpenSSH, and Corepack. The runtime image contains PHP 8.3, Caddy, Pebble,
-supercronic, and the packages needed to run Cattr.
-
-Corepack is packaged with Melange:
-
-```text
-build/packages/corepack.yaml
-```
-
-The generated APK is added to the builder image and Corepack activates the pnpm
-version pinned by `package.json`.
-
-When changing base-image dependencies, modify the relevant apko or Melange configuration instead of installing additional system packages in the application Dockerfile unless there is a specific reason to do otherwise.
-
 ## Release pipeline
 
-Releases are built by:
+[`release.yml`](./.github/workflows/release.yml) validates tags matching `v*`
+and builds the server image with Buildah. The release and container CI
+workflows share the [image build action](./.github/actions/build-image/action.yml)
+and its GHCR layer cache. Releases publish `ghcr.io/cattr-app/server` and
+attach a build provenance attestation.
 
-```text
-.github/workflows/release.yml
-```
+The image tag is the version without the leading `v`. Prereleases such as
+`v4.1.0-rc.1` get an exact-version tag. The highest stable release also gets
+`latest`. Invalid tags, including versions with SemVer build metadata
+(`+...`), fail validation before the image build. The
+[Release checks workflow](./.github/workflows/release-check.yml) tests the tag
+classifier and verifies that CI and releases use the same build action.
 
-The workflow runs for tags matching:
-
-```text
-v*
-```
-
-The release process:
-
-1. Calculates content-derived identities for runtime and builder images.
-2. Reuses immutable base images when their inputs have not changed.
-3. Builds the Corepack APK with Melange when required.
-4. Builds missing base images with apko.
-5. Publishes base images to `ghcr.io/cattr-app/server-runtime`.
-6. Updates `runtime-latest` and `builder-latest` only for stable releases.
-7. Builds the application with Buildah.
-8. Publishes the exact application version, and also `latest` for stable releases.
-
-Prereleases (for example, `v4.1.0-rc.1`) use exact-version application tags and
-content-hash runtime/builder tags without moving any `*-latest` aliases.
-Stable releases (for example, `v4.1.0`) also move the application `latest` and
-base-image `runtime-latest`/`builder-latest` aliases. Unsupported `v*` tags,
-including SemVer build metadata (`+...`, which is incompatible with OCI tags),
-fail validation before images are built or published.
-
-The `Release checks` workflow tests tag classification and lints the release
-workflow for pull requests changing the release pipeline.
-
-Changes to the release pipeline should preserve reproducible application builds and avoid unnecessary rebuilding of unchanged base images.
+Helm releases use separate `helm/v*` tags. The
+[Helm release workflow](./.github/workflows/helm-release.yml) validates the chart
+and its referenced server image before publishing to
+`oci://ghcr.io/cattr-app/helm/server`.
 
 ## Docker Compose
 
 `docker-compose.yml` is a standalone local container setup. It builds the
-application image from the current `Dockerfile`, starts a Percona-compatible
-MySQL database, and waits for the database health check before starting Cattr.
+application image from the current `Dockerfile`, starts Percona Server for
+MySQL, and waits for the database health check before starting Cattr.
 It does not require a pre-created external network.
 
-Build and start the stack with Docker Compose or the equivalent Podman command:
+Create `.env` from the example if needed. If you reuse a native development
+configuration, set `DB_HOST=db` and use the database credentials declared in
+`docker-compose.yml`. Then build and start the stack with Podman Compose.
 
 ```bash
 podman-compose up -d --build
@@ -1041,7 +921,7 @@ When changing product behavior, configuration, installation, or public APIs, upd
 Relevant resources:
 
 - [Cattr Documentation](https://docs.cattr.app)
-- [API Documentation](https://api.docs.cattr.app)
+- [API Documentation](https://cattr-app.github.io/server-application/api/)
 
 Keep the root `README.md` focused primarily on Cattr as a product.
 

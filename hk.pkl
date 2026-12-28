@@ -1,16 +1,32 @@
 amends "hk:/Config.pkl"
 import "hk:/Builtins.pkl"
 
+exclude = List(
+  ".mise/**",
+  ".cache/**",
+  ".local/**",
+  "pages-dist/**"
+)
+
 hooks {
   ["commit-msg"] {
     steps {
       ["conventional-commit"] = Builtins.check_conventional_commit
     }
   }
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+  }
 }
 
 steps {
+  ["hk-validate"] = Builtins.hk_validate
+  ["betterleaks"] = (Builtins.betterleaks) {
+    scan = "staged"
+  }
   ["eslint"] = (Builtins.eslint) {
+    glob = List("resources/frontend/**/*.vue")
     check = "pnpm exec eslint {{files}}"
     fix = "pnpm exec eslint --fix {{files}}"
   }

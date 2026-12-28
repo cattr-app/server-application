@@ -70,10 +70,6 @@
     }
   },
   "scripts": {
-    "dumphelpers": [
-      "@php artisan ide-helper:generate",
-      "@php artisan ide-helper:meta"
-    ],
     "pre-install-cmd": [
       "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
     ],
@@ -81,12 +77,6 @@
       "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
       "@php artisan package:discover --ansi",
       "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
-    ],
-    "dumperd": [
-      "@php artisan generate:erd erd.svg --format=svg"
-    ],
-    "kg": [
-      "@php artisan key:generate --ansi"
     ]
   },
   "config": {

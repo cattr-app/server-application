@@ -217,7 +217,7 @@
         if (newStart === 100) {
           this.$emit('setEnd', index, 0);
         } else if (this.colorsConfig[index].end === 0) {
-          this.colorsConfig[index].end = 1;
+          this.$emit('setEnd', index, 1);
         }
       },
       getPercent(config) {
