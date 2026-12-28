@@ -4,7 +4,7 @@
 caddy = "2.11.9"
 
 [tools."github:canonical/pebble"]
-version = "1.33.4"
+version = "1.33.5"
 asset_pattern = "pebble_v*_linux_amd64.tar.gz"
 bin = "pebble"
 
