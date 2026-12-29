@@ -27,7 +27,7 @@
     "erusev/parsedown": "^1.7",
     "fakerphp/faker": "^1.21",
     "flugger/laravel-responder": "^3.3.0",
-    "intervention/image": "^2.7",
+    "intervention/image": "^4.4",
     "kalnoy/nestedset": "^7.0",
     "laravel/framework": "^13.0",
     "laravel/octane": "^2.2",
