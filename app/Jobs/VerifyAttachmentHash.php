@@ -67,7 +67,7 @@ class VerifyAttachmentHash implements ShouldQueue, ShouldBeUnique
         return $this->attachment->id;
     }
 
-    public function failed(\Throwable $exception = null): void
+    public function failed(?\Throwable $exception = null): void
     {
         Log::error('Job VerifyAttachmentHash Failed', [
             'attachment_id' => $this->attachment->id,

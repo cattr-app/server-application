@@ -158,7 +158,7 @@ class TaskMultiSheetExport extends BaseExport implements FromArray, WithTitle, W
         return $result;
     }
 
-    public function charts()
+    public function charts(): array
     {
         $createDataSeries = function ($label, $categories, $values) {
             return new DataSeries(

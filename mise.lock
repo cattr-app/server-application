@@ -124,33 +124,33 @@ backend = "npm:oxlint"
 specifiers = ["1.99.0"]
 
 [[tools.php]]
-version = "8.3.37"
+version = "8.5.13"
 backend = "vfox:php"
-specifiers = ["8.3.37"]
+specifiers = ["8.5.13"]
 
 [tools.php."platforms.linux-arm64"]
-checksum = "sha256:24f27409e3d034ee3f65023a3ed5fb41cddf7cb73ae1fcc5e4084aeff73bd5e3"
-url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.3.37-cli-linux-aarch64.tar.gz"
+checksum = "sha256:e586807ff6fc60b3f7f0989ca4f26c20a4888ca6b3e23236e8fe2eb6627e8b0d"
+url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.5.13-cli-linux-aarch64.tar.gz"
 
 [tools.php."platforms.linux-arm64-musl"]
-checksum = "sha256:24f27409e3d034ee3f65023a3ed5fb41cddf7cb73ae1fcc5e4084aeff73bd5e3"
-url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.3.37-cli-linux-aarch64.tar.gz"
+checksum = "sha256:e586807ff6fc60b3f7f0989ca4f26c20a4888ca6b3e23236e8fe2eb6627e8b0d"
+url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.5.13-cli-linux-aarch64.tar.gz"
 
 [tools.php."platforms.linux-x64"]
-checksum = "sha256:35d90101dc004c640e3a14a87429cc799348c9b5fed1a767105fa258ba9b0b03"
-url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.3.37-cli-linux-x86_64.tar.gz"
+checksum = "sha256:06ce9fda757c037871870090f9e85eb7289939d387c19e4f0efc608bedc51f55"
+url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.5.13-cli-linux-x86_64.tar.gz"
 
 [tools.php."platforms.linux-x64-musl"]
-checksum = "sha256:35d90101dc004c640e3a14a87429cc799348c9b5fed1a767105fa258ba9b0b03"
-url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.3.37-cli-linux-x86_64.tar.gz"
+checksum = "sha256:06ce9fda757c037871870090f9e85eb7289939d387c19e4f0efc608bedc51f55"
+url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.5.13-cli-linux-x86_64.tar.gz"
 
 [tools.php."platforms.macos-arm64"]
-checksum = "sha256:aebd05bbd01d4627ee6e9dcd1adf4ebeed6ac947d85ee194ec188e5e52300ee2"
-url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.3.37-cli-macos-aarch64.tar.gz"
+checksum = "sha256:b701da79416f1953d1adf967c14e92f5a555a2f3d179e43a4f81071695180d6a"
+url = "https://dl.static-php.dev/v3/php-bin/bulk/php-8.5.13-cli-macos-aarch64.tar.gz"
 
 [tools.php."platforms.windows-x64"]
-checksum = "sha256:51d4fd9cd660bc4e477d44510333710f8ad97a08559c2e06ad5ea82fe635444c"
-url = "https://dl.static-php.dev/v3/php-bin/spc-max/php-8.3.37-cli-win.zip"
+checksum = "sha256:91c01427f7de2a1c8c65b56c70b48d5a815281f91cb0b1a0a2c9253c78212322"
+url = "https://dl.static-php.dev/v3/php-bin/spc-max/php-8.5.13-cli-win.zip"
 
 [[tools.pnpm]]
 version = "12.31.0"
